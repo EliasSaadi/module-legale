@@ -12,6 +12,11 @@ test('l’API d’administration exige la session et son jeton CSRF', async ({ r
   expect([302, 303]).toContain(adminPage.status());
   expect(adminPage.headers().location).toMatch(/\/admin\/login(?:\?|$)/);
   await httpStatus(await request.get('/v1/admin/state', { maxRedirects: 0 }), 401);
+  await httpStatus(await request.post('/rights', {
+    form: {
+      type: 'erase', name: 'Contact fictif', email: 'demandeur@example.test', details: 'Dépôt fictif à vérifier.',
+    },
+  }), 403);
 
   const headers = await adminHeaders(request);
   await httpStatus(await request.put('/v1/admin/config', { headers: { Origin: appOrigin }, data: {} }), 403);

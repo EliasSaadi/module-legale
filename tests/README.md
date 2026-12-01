@@ -15,3 +15,16 @@ Pour exécuter une seule partie, démarre le même projet isolé puis lance le c
 ```powershell
 docker compose --env-file tests/docker.env.testing -p module-legal-test -f compose.yaml -f compose.test.yaml run --build --rm qa npm run test:front
 ```
+
+Le fichier [proskage-legal-v1.json](fixtures/proskage-legal-v1.json) contient un export fictif pour vérifier la commande de reprise sur une seconde instance vierge. Le résultat attendu est un document avec la version 1.1 publiée, la version 1.0 archivée et la version 1.2 conservée en brouillon.
+
+```powershell
+docker compose --env-file tests/docker.env.testing -p module-legal-import-test -f compose.yaml -f compose.test.yaml run --build --rm --volume ./tests/fixtures:/fixtures:ro app php bin/console app:legal:import /fixtures/proskage-legal-v1.json
+docker compose --env-file tests/docker.env.testing -p module-legal-import-test -f compose.yaml -f compose.test.yaml down
+```
+
+Après vérification, retire les conteneurs et le réseau du projet de test avec la commande suivante. Les rapports locaux restent consultables.
+
+```powershell
+docker compose --env-file tests/docker.env.testing -p module-legal-test -f compose.yaml -f compose.test.yaml down
+```
