@@ -22,6 +22,11 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class PublicController extends AbstractController
 {
+    private const WITHDRAWAL_DECLARATIONS = [
+        'fr' => 'Je me rétracte du contrat identifié par la référence indiquée.',
+        'en' => 'I hereby withdraw from the contract identified by the reference shown.',
+    ];
+
     private const IDENTITY = [
         'legal_name' => ['Nom ou raison sociale', 'Legal name'],
         'legal_form' => ['Forme juridique', 'Legal form'],
@@ -129,10 +134,17 @@ final class PublicController extends AbstractController
             $id = Input::newId();
             $session = $request->getSession();
             $pending = $session->get('legal_pending', []);
-            $pending[$id] = ['id' => $id, 'type' => $type, ...$body, 'expires' => time() + 1800];
+            $declaration = $type === 'withdraw' ? self::WITHDRAWAL_DECLARATIONS[$lang] : null;
+            $pending[$id] = [
+                'id' => $id, 'type' => $type, ...$body, 'expires' => time() + 1800,
+                ...($declaration !== null ? ['declaration' => $declaration] : []),
+            ];
             $session->set('legal_pending', array_slice($pending, -5, null, true));
 
-            return $this->render('public/review.html.twig', ['lang' => $lang, 'type' => $type, 'title' => $types[$type], 'body' => $body, 'id' => $id]);
+            return $this->render('public/review.html.twig', [
+                'lang' => $lang, 'type' => $type, 'title' => $types[$type], 'body' => $body, 'id' => $id,
+                'declaration' => $declaration,
+            ]);
         }
 
         return $this->renderRights($lang, $types, $form);
@@ -150,14 +162,33 @@ final class PublicController extends AbstractController
     public function receipt(Request $request, string $id): Response
     {
         $receipt = $this->sessionReceipt($request, $id);
-        $english = $this->language($request) === 'en';
+        $lang = $this->language($request);
+        $english = $lang === 'en';
+        $withdrawal = ($receipt['type'] ?? null) === 'withdraw';
+        $dateLabel = $withdrawal
+            ? ($english ? 'Submitted at (UTC): ' : 'Date et heure de dépôt (UTC) : ')
+            : ($english ? 'Received: ' : 'Date de réception : ');
         $lines = [
             $english ? 'Acknowledgement of receipt' : 'Accusé de réception',
             ($english ? 'Submission ID: ' : 'Identifiant de dépôt : ').$receipt['id'],
-            ($english ? 'Received: ' : 'Date de réception : ').$receipt['receivedAt'],
+            $dateLabel.$receipt['receivedAt'],
             ($english ? 'Request: ' : 'Objet : ').$receipt['label'],
         ];
-        if ($receipt['reference'] !== '') {
+        if ($withdrawal) {
+            $original = $this->requests->originalWithdrawal($receipt['id']);
+            if ($original === null) {
+                throw new Problem('Accusé introuvable.', 404);
+            }
+            $lines[] = '';
+            $lines[] = ($english ? 'Name: ' : 'Nom et prénom : ').$original['name'];
+            $lines[] = ($english ? 'Delivery email address: ' : 'Adresse e-mail de réception : ').$original['email'];
+            $lines[] = ($english ? 'Contract reference: ' : 'Référence du contrat : ').$original['reference'];
+            $lines[] = ($english ? 'Declaration: ' : 'Déclaration : ').($receipt['declaration'] ?? self::WITHDRAWAL_DECLARATIONS[$lang]);
+            if ($original['details'] !== '') {
+                $lines[] = $english ? 'Additional details:' : 'Précisions :';
+                $lines[] = $original['details'];
+            }
+        } elseif ($receipt['reference'] !== '') {
             $lines[] = ($english ? 'Reference: ' : 'Référence : ').$receipt['reference'];
         }
 
@@ -280,7 +311,10 @@ final class PublicController extends AbstractController
         }
         unset($pending[$id]);
         $session->set('legal_pending', $pending);
-        $receipts[$id] = [...$result, 'label' => $types[$data['type']] ?? $data['type'], 'reference' => $data['reference']];
+        $receipts[$id] = [
+            ...$result, 'label' => $types[$data['type']] ?? $data['type'], 'reference' => $data['reference'],
+            ...($data['type'] === 'withdraw' ? ['declaration' => $data['declaration'] ?? self::WITHDRAWAL_DECLARATIONS[$lang]] : []),
+        ];
         $session->set('legal_receipts', array_slice($receipts, -10, null, true));
 
         return $this->redirectToRoute('legal_request_received', ['id' => $id, 'lang' => $lang], 303);

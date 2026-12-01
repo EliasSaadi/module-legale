@@ -13,6 +13,7 @@
         {% if body.resource %}<dt>{{ lang == 'en' ? 'Content' : 'Contenu' }}</dt><dd>{{ body.resource }}</dd>{% endif %}
         {% if body.details %}<dt>Description</dt><dd>{{ body.details|nl2br }}</dd>{% endif %}
     </dl>
+    {% if declaration %}<p>{{ declaration }}</p>{% endif %}
     <form method="post" action="{{ path('legal_rights', {lang: lang}) }}" class="legal-actions">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('public-request') }}">
         <input type="hidden" name="step" value="confirm">
