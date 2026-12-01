@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 
-export const appOrigin = 'http://app';
-export const siteOrigin = 'http://qa:4173';
-export const aliasOrigin = 'http://qa:4174';
+export const appOrigin = 'http://legal-module.test';
+export const siteOrigin = 'http://site-legal.test:4173';
+export const aliasOrigin = 'http://site-legal.test:4174';
 
 export const identifier = label => label + '-' + randomUUID();
 

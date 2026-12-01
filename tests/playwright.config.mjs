@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import { appOrigin } from './support.mjs';
+import { appOrigin, siteOrigin } from './support.mjs';
 
 export default defineConfig({
   testDir: './specs',
@@ -19,7 +19,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'node fixture-site.mjs',
-    url: 'http://127.0.0.1:4173/health',
+    url: siteOrigin + '/health',
     timeout: 15_000,
   },
   projects: [
