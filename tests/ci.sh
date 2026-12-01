@@ -9,10 +9,18 @@ fi
 
 repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd -- "$repository_root"
-mkdir -p tests/results
 
-export LEGAL_TEST_USER="$(id -u):$(id -g)"
-report_log=tests/results/compose.log
+report_base="./tests/results-ci/$project_name"
+mkdir -p "$report_base"
+report_directory="$(mktemp -d "$report_base/run.XXXXXX")"
+export LEGAL_TEST_REPORT_DIR="$report_directory"
+printf 'Rapports de test dans %s\n' "$report_directory"
+
+case "${OSTYPE:-}" in
+    msys*|cygwin*) export LEGAL_TEST_USER="${LEGAL_TEST_USER:-0:0}" ;;
+    *) export LEGAL_TEST_USER="${LEGAL_TEST_USER:-$(id -u):$(id -g)}" ;;
+esac
+report_log="$report_directory/compose.log"
 compose=(docker compose --ansi never --env-file tests/docker.env.testing -p "$project_name" -f compose.yaml -f compose.test.yaml)
 
 cleanup() {
