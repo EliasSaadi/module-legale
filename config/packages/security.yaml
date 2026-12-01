@@ -1,0 +1,22 @@
+security:
+    providers:
+        legal_admin:
+            memory:
+                users:
+                    admin: { roles: [ROLE_ADMIN] }
+    firewalls:
+        main:
+            lazy: true
+            provider: legal_admin
+            custom_authenticators: [App\Security\AdminAuthenticator]
+            entry_point: App\Security\AdminAuthenticator
+            login_throttling:
+                max_attempts: 10
+                interval: '10 minutes'
+            logout:
+                path: legal_admin_logout
+                target: legal_admin_login
+                enable_csrf: true
+    access_control:
+        - { path: '^/admin/login$', roles: PUBLIC_ACCESS }
+        - { path: '^/(admin|v1/admin)(/|$)', roles: ROLE_ADMIN }

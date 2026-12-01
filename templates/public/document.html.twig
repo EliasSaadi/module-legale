@@ -1,0 +1,37 @@
+{% extends 'public/layout.html.twig' %}
+
+{% block title %}{{ document.title[lang] }}{% endblock %}
+
+{% block content %}
+<article class="legal-document">
+    <header class="legal-page-heading">
+        <h1>{{ document.title[lang] }}</h1>
+        <p class="legal-meta">Version {{ document.version }} · <time datetime="{{ document.updated_at }}">{{ document.updated_at|slice(0, 10) }}</time></p>
+    </header>
+    {% if document.available_locales|length > 1 %}
+        <nav class="legal-nav" aria-label="{{ english ? 'Available languages' : 'Langues du document' }}">
+            {% for locale in document.available_locales %}
+                <a href="{{ path('legal_document', {key: document.key, lang: locale}) }}" hreflang="{{ locale }}" lang="{{ locale }}"{% if locale == lang %} aria-current="page"{% endif %}>{{ locale }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+    <div class="legal-prose">{{ intro|raw }}</div>
+    {% for category, entries in facts %}
+        <section>
+            <h2>{{ category == 'publisher' ? (english ? 'Publisher' : 'Éditeur') : (english ? 'Hosting provider' : 'Hébergeur') }}</h2>
+            <dl>
+                {% for label, value in entries %}
+                    <dt>{{ label }}</dt>
+                    <dd>{{ value }}</dd>
+                {% endfor %}
+            </dl>
+        </section>
+    {% endfor %}
+    {% for section in sections %}
+        <section id="{{ section.id }}">
+            <h2>{{ section.title }}</h2>
+            {% for block in section.blocks %}<div class="legal-prose">{{ block|raw }}</div>{% endfor %}
+        </section>
+    {% endfor %}
+</article>
+{% endblock %}

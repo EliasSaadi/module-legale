@@ -1,0 +1,19 @@
+framework:
+    workflows:
+        document_lifecycle:
+            type: state_machine
+            supports: [App\Domain\LifecycleState]
+            marking_store: { type: method, property: status }
+            places: [draft, published, archived]
+            transitions:
+                publish: { from: draft, to: published }
+                archive: { from: published, to: archived }
+        request_lifecycle:
+            type: state_machine
+            supports: [App\Domain\LifecycleState]
+            marking_store: { type: method, property: status }
+            places: [received, reviewed, resolved, refused]
+            transitions:
+                review: { from: [received, reviewed], to: reviewed }
+                resolve: { from: [received, reviewed], to: resolved }
+                refuse: { from: [received, reviewed], to: refused }

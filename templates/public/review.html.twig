@@ -1,0 +1,24 @@
+{% extends 'public/layout.html.twig' %}
+
+{% block title %}{{ lang == 'en' ? 'Check the request' : 'Vérifier la demande' }}{% endblock %}
+
+{% block content %}
+<section class="legal-panel">
+    <h1>{{ block('title') }}</h1>
+    <h2>{{ title }}</h2>
+    <dl>
+        {% if body.name %}<dt>{{ lang == 'en' ? 'Name' : 'Nom' }}</dt><dd>{{ body.name }}</dd>{% endif %}
+        {% if body.email %}<dt>{{ lang == 'en' ? 'Email address' : 'Adresse e-mail' }}</dt><dd>{{ body.email }}</dd>{% endif %}
+        {% if body.reference %}<dt>{{ lang == 'en' ? 'Reference' : 'Référence' }}</dt><dd>{{ body.reference }}</dd>{% endif %}
+        {% if body.resource %}<dt>{{ lang == 'en' ? 'Content' : 'Contenu' }}</dt><dd>{{ body.resource }}</dd>{% endif %}
+        {% if body.details %}<dt>Description</dt><dd>{{ body.details|nl2br }}</dd>{% endif %}
+    </dl>
+    <form method="post" action="{{ path('legal_rights', {lang: lang}) }}" class="legal-actions">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('public-request') }}">
+        <input type="hidden" name="step" value="confirm">
+        <input type="hidden" name="pending" value="{{ id }}">
+        <button type="submit" class="legal-button legal-button--primary">{{ type == 'withdraw' ? (lang == 'en' ? 'Confirm withdrawal' : 'Confirmer la rétractation') : (lang == 'en' ? 'Submit request' : 'Envoyer la demande') }}</button>
+        <a href="{{ path('legal_rights', {lang: lang, type: type}) }}" class="legal-button">{{ lang == 'en' ? 'Edit' : 'Modifier' }}</a>
+    </form>
+</section>
+{% endblock %}

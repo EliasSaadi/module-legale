@@ -1,0 +1,17 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    csrf_protection: true
+    session:
+        name: legal_session
+        cookie_httponly: true
+        cookie_secure: auto
+        cookie_samesite: strict
+    rate_limiter:
+        public_consents:
+            policy: fixed_window
+            limit: 240
+            interval: '1 minute'
+        public_requests:
+            policy: fixed_window
+            limit: 20
+            interval: '15 minutes'

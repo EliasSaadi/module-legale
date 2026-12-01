@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain;
+
+final class LifecycleState
+{
+    public function __construct(public string $status)
+    {
+    }
+}

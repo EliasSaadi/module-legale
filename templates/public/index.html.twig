@@ -1,0 +1,31 @@
+{% extends 'public/layout.html.twig' %}
+
+{% block title %}{{ site.name|default(lang == 'en' ? 'Legal information' : 'Informations légales') }}{% endblock %}
+
+{% block content %}
+<header class="legal-page-heading">
+    <h1>{{ site.name|default(lang == 'en' ? 'Legal information' : 'Informations légales') }}</h1>
+    <a href="{{ path('legal_public', {lang: lang == 'en' ? 'fr' : 'en'}) }}" lang="{{ lang == 'en' ? 'fr' : 'en' }}">{{ lang == 'en' ? 'Français' : 'English' }}</a>
+</header>
+{% if site.documents %}
+<section class="legal-panel" aria-labelledby="public-documents">
+    <h2 id="public-documents">{{ lang == 'en' ? 'Documents' : 'Documents publics' }}</h2>
+    <ul class="legal-link-list">
+        {% for doc in site.documents %}
+            <li><a href="{{ path('legal_document', {key: doc.key, lang: lang}) }}">{{ doc.label }}</a></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+<section class="legal-panel" aria-labelledby="public-requests">
+    <h2 id="public-requests">{{ lang == 'en' ? 'Requests' : 'Demandes' }}</h2>
+    <ul class="legal-link-list">
+        <li><a href="{{ path('legal_rights', {lang: lang}) }}">{{ lang == 'en' ? 'Exercise my data rights' : 'Exercer mes droits sur mes données' }}</a></li>
+        {% for type in ['withdraw', 'report', 'appeal'] %}
+            {% if site.requestTypes[type] is defined %}
+                <li><a href="{{ path('legal_rights', {lang: lang, type: type}) }}">{{ type == 'withdraw' and lang == 'fr' ? 'Renoncer au contrat ici' : site.requestTypes[type] }}</a></li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}
