@@ -23,6 +23,7 @@ services:
   qa:
     build:
       context: ./tests
+    user: "${LEGAL_TEST_USER:-0:0}"
     init: true
     shm_size: 256mb
     depends_on:

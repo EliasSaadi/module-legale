@@ -28,3 +28,9 @@ Après vérification, retire les conteneurs et le réseau du projet de test avec
 ```powershell
 docker compose --env-file tests/docker.env.testing -p module-legal-test -f compose.yaml -f compose.test.yaml down
 ```
+
+## GitHub Actions et GitLab CI
+
+Les deux pipelines utilisent `bash tests/ci.sh` avec un projet Compose propre au job. Le script conserve le statut de la suite, écrit le journal dans `tests/results/compose.log` et retire le projet à la fin. Les rapports et traces sont collectés même en cas d’échec et conservés 14 jours.
+
+GitHub Actions utilise l’environnement hébergé `ubuntu-24.04`, qui inclut Docker et Compose. GitLab CI attend un runner **Linux dédié** étiqueté `docker-compose` avec l’exécuteur **Shell**, Bash et Docker Compose 2.24.4 ou supérieur. Le compte du runner doit pouvoir utiliser le moteur Docker. Sur GitLab, réserve ce runner aux projets de confiance, car les scripts Shell s’exécutent directement sur son hôte. [Environnement GitHub](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md) · [Exécuteur Shell GitLab](https://docs.gitlab.com/runner/executors/shell/)
