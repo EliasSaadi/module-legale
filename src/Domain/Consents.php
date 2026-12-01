@@ -59,6 +59,9 @@ final class Consents
             if ($previous && (Input::fromJson($previous['body']) != $body || $previous['revision'] !== $policy['revision'])) {
                 throw new Problem('Identifiant de consentement déjà utilisé.', 409);
             }
+            if (!empty($previous['superseded_by'])) {
+                throw new Problem('Ce choix a été remplacé par une autre préférence.', 409);
+            }
             $timestamp = $previous['recorded_at'] ?? Time::now();
             if (!$previous) {
                 if ($predecessor) {
