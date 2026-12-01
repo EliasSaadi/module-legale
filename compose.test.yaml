@@ -5,9 +5,12 @@ services:
     restart: "no"
     ports: !reset []
     environment:
-      LEGAL_PUBLIC_ORIGIN: http://app
-      LEGAL_SITE_ORIGIN: http://qa:4173
-      LEGAL_ALLOWED_ORIGINS: http://qa:4174
+      LEGAL_PUBLIC_ORIGIN: http://legal-module.test
+      LEGAL_SITE_ORIGIN: http://site-legal.test:4173
+      LEGAL_ALLOWED_ORIGINS: http://site-legal.test:4174
+    networks:
+      default:
+        aliases: [legal-module.test]
 
   db:
     restart: "no"
@@ -30,3 +33,6 @@ services:
       LEGAL_CONNECTOR_TOKEN: ${LEGAL_CONNECTOR_TOKEN:?Jeton fictif requis}
     volumes:
       - ./tests/results:/reports
+    networks:
+      default:
+        aliases: [site-legal.test]
