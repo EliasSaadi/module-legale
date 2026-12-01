@@ -107,6 +107,23 @@ final class Requests
             SQL);
     }
 
+    /** @return array{name: string, email: string, reference: string, details: string}|null */
+    public function originalWithdrawal(string $id): ?array
+    {
+        $row = $this->store->one("SELECT body FROM requests WHERE id = ? AND type = 'withdraw'", [$id]);
+        if (!$row) {
+            return null;
+        }
+        $body = Input::fromJson($row['body']);
+
+        return [
+            'name' => $body['name'],
+            'email' => $body['email'],
+            'reference' => $body['reference'],
+            'details' => $body['details'],
+        ];
+    }
+
     public function get(string $id): array
     {
         $row = $this->store->one('SELECT * FROM requests WHERE id = ?', [$id]);
