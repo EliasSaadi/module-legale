@@ -1,0 +1,17 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+qa:
+  stage: test
+  tags: [docker-compose]
+  timeout: 30 minutes
+  script:
+    - bash tests/ci.sh "module-legal-ci-gl-${CI_PROJECT_ID}-${CI_JOB_ID}"
+  artifacts:
+    when: always
+    paths:
+      - tests/results/
+    expire_in: 14 days

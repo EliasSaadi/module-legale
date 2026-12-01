@@ -10,4 +10,4 @@ RUN npm ci --no-audit --no-fund \
     && rm -rf /var/lib/apt/lists/*
 
 COPY . ./
-CMD ["npm", "test"]
+CMD ["node", "node_modules/@playwright/test/cli.js", "test"]

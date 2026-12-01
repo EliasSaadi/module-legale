@@ -124,6 +124,7 @@ test('un consentement dépend de l’origine, des finalités et de la révision 
     choices: { measurement: false, marketing: false },
   };
   await httpStatus(await submit(refusal), 201);
+  await httpStatus(await submit(event), 409);
   expect(await restore(event.id, siteOrigin)).toBeNull();
   expect((await restore(refusal.id, siteOrigin)).choices).toEqual(refusal.choices);
 
