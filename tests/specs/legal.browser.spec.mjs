@@ -114,13 +114,23 @@ test('le bandeau bloque les scripts jusqu’au choix, active seulement la finali
   const measurement = page.locator('#measurement');
   const marketing = page.locator('#marketing');
 
+  async function restore(id) {
+    const response = await httpStatus(await request.post('/v1/consents/restore', {
+      headers: { Origin: siteOrigin }, data: { id },
+    }), 200);
+    return (await response.json()).receipt;
+  }
+
   async function save(button, choices) {
     const response = page.waitForResponse(item =>
       item.url() === appOrigin + '/v1/consents' && item.request().method() === 'POST');
     await dialog.getByRole('button', { name: button, exact: true }).click();
     const stored = await response;
     expect(stored.status()).toBe(201);
-    const receipt = await stored.json();
+    // Le retrait recharge la page. L’API de restauration fournit le reçu indépendamment de cette navigation.
+    const { id } = stored.request().postDataJSON();
+    const receipt = await restore(id);
+    expect(receipt).toMatchObject({ id });
     expect(receipt.choices).toEqual(choices);
     await expect(dialog).toBeHidden();
     return receipt;
@@ -147,16 +157,17 @@ test('le bandeau bloque les scripts jusqu’au choix, active seulement la finali
   expect(trackerRequests).toEqual(['/assets/measurement.js']);
 
   await preferences.click();
-  const refused = await save('Tout refuser', { measurement: false, marketing: false });
+  const [refused] = await Promise.all([
+    save('Tout refuser', { measurement: false, marketing: false }),
+    page.waitForEvent('framenavigated', frame => frame === page.mainFrame()),
+  ]);
   await expect(measurement).toHaveText('Mesure inactive');
   await expect(preferences).toBeVisible();
   expect(await page.evaluate(() => window.LegalModule.ready)).toBe(true);
+  await expect(dialog).toBeHidden();
   expect(trackerRequests).toEqual(['/assets/measurement.js']);
 
-  const discarded = await httpStatus(await request.post('/v1/consents/restore', {
-    headers: { Origin: siteOrigin }, data: { id: accepted.id },
-  }), 200);
-  expect((await discarded.json()).receipt).toBeNull();
+  expect(await restore(accepted.id)).toBeNull();
   const proof = await httpStatus(await request.get('/v1/admin/proofs', {
     params: { kind: 'consent', id: refused.id },
   }), 200);
