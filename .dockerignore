@@ -1,0 +1,15 @@
+.git
+.worktrees
+.env
+.env.local
+.env.*.local
+.env.local.php
+.env.example
+vendor
+node_modules
+var
+public/build
+tests
+design
+*.sqlite*
+proskage-legal.json

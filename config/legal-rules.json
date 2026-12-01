@@ -1,0 +1,335 @@
+{
+  "profileFields": {
+    "france": "Site professionnel relevant des règles françaises",
+    "personalData": "Traitement de données personnelles",
+    "trackers": "Traceurs soumis au consentement",
+    "consumerSales": "Contrats conclus en ligne avec des consommateurs",
+    "withdrawal": "Contrats en ligne donnant droit à rétractation",
+    "cancellation": "Contrats de consommation soumis à la résiliation en ligne en France",
+    "accessibility": "Service soumis à des exigences d’accessibilité après examen des exemptions",
+    "rgaa": "Service de communication au public en ligne régi par l’article 47 de la loi française",
+    "hosting": "Service d’hébergement au sens du DSA",
+    "platform": "Plateforme en ligne au sens du DSA",
+    "marketplace": "Marketplace permettant aux consommateurs de contracter avec des professionnels",
+    "dsaExempt": "Exemption de taille du DSA applicable aux articles 19 et 29",
+    "consumerProducts": "Offres en ligne de produits relevant du règlement sur la sécurité générale des produits",
+    "batteryPassport": "Mise sur le marché ou en service de batteries relevant du passeport numérique",
+    "commercialSoftware": "Produit comportant des éléments numériques dans le périmètre du CRA",
+    "aiTransparency": "Fournisseur ou déployeur d’un système d’IA avec obligation de transparence selon l’article 50",
+    "highRiskAi": "Système d’IA à haut risque relevant de l’annexe III",
+    "existingGpai": "Fournisseur d’un modèle d’IA à usage général mis sur le marché avant le 2 août 2025",
+    "cloudProvider": "Fournisseur de services de traitement de données au sens du Data Act",
+    "frenchSmeTax": "PME ou microentreprise dans le périmètre français de la facturation électronique"
+  },
+  "rules": [
+    {
+      "id": "fr-notice",
+      "title": "Mentions légales",
+      "scope": "FR",
+      "when": {
+        "france": true
+      },
+      "owner": "module",
+      "action": "Renseigner l’éditeur et l’hébergeur, puis publier et relier les mentions depuis le site.",
+      "source": "https://entreprendre.service-public.gouv.fr/vosdroits/F37351",
+      "effective": null
+    },
+    {
+      "id": "eu-privacy",
+      "title": "Information sur les traitements",
+      "scope": "UE",
+      "when": {
+        "personalData": true
+      },
+      "owner": "module",
+      "action": "Documenter les traitements, bases légales, destinataires, durées et droits selon les articles 13 et 14 du RGPD.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/fra",
+      "effective": null
+    },
+    {
+      "id": "eu-rights",
+      "title": "Exercice des droits",
+      "scope": "UE",
+      "when": {
+        "personalData": true
+      },
+      "owner": "module et site",
+      "action": "Traiter les demandes des articles 12 à 22 et accomplir les opérations dans les systèmes concernés.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/fra",
+      "effective": null
+    },
+    {
+      "id": "eu-processing-records",
+      "title": "Registre et suivi des traitements",
+      "scope": "UE",
+      "when": {
+        "personalData": true
+      },
+      "owner": "exploitant",
+      "action": "Évaluer le champ de l’article 30 et ses exceptions, puis tenir le registre requis.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/fra",
+      "effective": null
+    },
+    {
+      "id": "eu-breaches",
+      "title": "Violations de données et analyse d’impact",
+      "scope": "UE",
+      "when": {
+        "personalData": true
+      },
+      "owner": "exploitant",
+      "action": "Documenter et notifier les violations selon leur risque (articles 33 et 34) et conduire les analyses d’impact requises (article 35).",
+      "source": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/fra",
+      "effective": null
+    },
+    {
+      "id": "eu-trackers",
+      "title": "Information et consentement aux traceurs",
+      "scope": "UE",
+      "when": {
+        "trackers": true
+      },
+      "owner": "module et site",
+      "action": "Déclarer les finalités et les prestataires et conditionner les traceurs concernés au choix de la personne.",
+      "source": "https://eur-lex.europa.eu/eli/dir/2002/58/oj/fra",
+      "effective": null
+    },
+    {
+      "id": "fr-trackers",
+      "title": "Modalités françaises de gestion des traceurs",
+      "scope": "FR",
+      "when": {
+        "france": true,
+        "trackers": true
+      },
+      "owner": "module et site",
+      "action": "Rendre le refus et le retrait accessibles, conserver la preuve et conditionner le dépôt des traceurs soumis au consentement.",
+      "source": "https://www.cnil.fr/fr/cookies-et-autres-traceurs/que-dit-la-loi",
+      "effective": null
+    },
+    {
+      "id": "fr-sales",
+      "title": "CGV, information précontractuelle et médiation",
+      "scope": "FR",
+      "when": {
+        "france": true,
+        "consumerSales": true
+      },
+      "owner": "module et site",
+      "action": "Publier les CGV adaptées, identifier le médiateur et intégrer les informations et mentions requises au parcours de commande.",
+      "source": "https://entreprendre.service-public.gouv.fr/vosdroits/F23455",
+      "effective": null
+    },
+    {
+      "id": "fr-withdrawal",
+      "title": "Fonctionnalité de rétractation en ligne",
+      "scope": "FR",
+      "when": {
+        "france": true,
+        "consumerSales": true,
+        "withdrawal": true
+      },
+      "owner": "module et site",
+      "action": "Relier la fonctionnalité au contrat et communiquer sans délai un accusé sur support durable.",
+      "source": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053310520",
+      "effective": "2026-06-19"
+    },
+    {
+      "id": "fr-cancellation",
+      "title": "Résiliation en ligne",
+      "scope": "FR",
+      "when": {
+        "france": true,
+        "cancellation": true
+      },
+      "owner": "site",
+      "action": "Mettre à disposition le parcours de résiliation et les confirmations requises pour les contrats concernés.",
+      "source": "https://entreprendre.service-public.gouv.fr/vosdroits/F23455",
+      "effective": null
+    },
+    {
+      "id": "eu-accessibility",
+      "title": "Accessibilité du service et information du public",
+      "scope": "UE",
+      "when": {
+        "accessibility": true
+      },
+      "owner": "module et site",
+      "action": "Publier l’information applicable à l’activité et corriger le service après un audit. Identifier les régimes nationaux distincts le cas échéant.",
+      "source": "https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/professionnels-vos-produits-et-services-doivent-etre-conformes-la-directive-accessibilite",
+      "effective": null
+    },
+    {
+      "id": "fr-rgaa",
+      "title": "Déclaration et plan de mise en accessibilité",
+      "scope": "FR",
+      "when": {
+        "rgaa": true
+      },
+      "owner": "module et site",
+      "action": "Faire auditer le service, publier la déclaration, le schéma pluriannuel et le plan annuel, et donner accès au signalement.",
+      "source": "https://accessibilite.numerique.gouv.fr/obligations/",
+      "effective": null
+    },
+    {
+      "id": "eu-dsa-notice",
+      "title": "Signalements de contenus illicites",
+      "scope": "UE",
+      "when": {
+        "hosting": true
+      },
+      "owner": "module et site",
+      "action": "Recevoir les signalements, confirmer leur réception et communiquer la décision et les recours selon les articles 16 et 17.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/fra",
+      "effective": null
+    },
+    {
+      "id": "eu-dsa-appeal",
+      "title": "Réclamations après une décision de modération",
+      "scope": "UE",
+      "when": {
+        "platform": true,
+        "dsaExempt": false
+      },
+      "owner": "module et site",
+      "action": "Permettre les réclamations internes et documenter leur examen selon l’article 20.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/fra",
+      "effective": null
+    },
+    {
+      "id": "eu-dsa-marketplace",
+      "title": "Traçabilité des vendeurs et obligations d’interface",
+      "scope": "UE",
+      "when": {
+        "marketplace": true,
+        "dsaExempt": false
+      },
+      "owner": "site",
+      "action": "Vérifier les vendeurs, publier les informations nécessaires et prévoir les notifications aux acheteurs selon les articles 29 à 32.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/fra",
+      "effective": null
+    },
+    {
+      "id": "eu-dsa-terms",
+      "title": "Conditions et transparence de la modération",
+      "scope": "UE",
+      "when": {
+        "hosting": true
+      },
+      "owner": "module et site",
+      "action": "Adapter les conditions et points de contact et vérifier les obligations et exemptions de publication des rapports.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/fra",
+      "effective": null
+    },
+    {
+      "id": "eu-products",
+      "title": "Informations de sécurité dans les offres à distance",
+      "scope": "UE",
+      "when": {
+        "consumerProducts": true
+      },
+      "owner": "site",
+      "action": "Afficher les informations produit, fabricant, responsable dans l’UE et avertissements selon l’article 19.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2023/988/2026-05-29/fra",
+      "effective": null
+    },
+    {
+      "id": "eu-marketplace-products",
+      "title": "Sécurité des produits sur les marketplaces",
+      "scope": "UE",
+      "when": {
+        "marketplace": true,
+        "consumerProducts": true
+      },
+      "owner": "site",
+      "action": "Organiser les champs d’offre, les points de contact, l’inscription à Safety Gate et les suites aux alertes selon l’article 22.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2023/988/2026-05-29/fra",
+      "effective": null
+    },
+    {
+      "id": "eu-ai-transparency",
+      "title": "Transparence des interactions et contenus générés par l’IA",
+      "scope": "UE",
+      "when": {
+        "aiTransparency": true
+      },
+      "owner": "site",
+      "action": "Appliquer les obligations de l’article 50 selon le rôle et le type de système, en tenant compte des exceptions et périodes transitoires.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/fra",
+      "effective": "2026-08-02"
+    },
+    {
+      "id": "eu-cloud-switching",
+      "title": "Suppression des frais de changement de fournisseur",
+      "scope": "UE",
+      "when": {
+        "cloudProvider": true
+      },
+      "owner": "site",
+      "action": "Adapter les contrats et la facturation du changement de fournisseur (article 29 du Data Act).",
+      "source": "https://eur-lex.europa.eu/eli/reg/2023/2854/oj/fra",
+      "effective": "2027-01-12"
+    },
+    {
+      "id": "eu-battery-passport",
+      "title": "Passeport numérique de certaines batteries",
+      "scope": "UE",
+      "when": {
+        "batteryPassport": true
+      },
+      "owner": "site",
+      "action": "Vérifier l’article 77 pour les batteries de moyens de transport légers, les batteries industrielles de plus de 2 kWh et celles de véhicules électriques.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2023/1542/2026-08-13/fra",
+      "effective": "2027-02-18"
+    },
+    {
+      "id": "eu-ai-existing-models",
+      "title": "Mise en conformité des modèles d’IA à usage général existants",
+      "scope": "UE",
+      "when": {
+        "existingGpai": true
+      },
+      "owner": "exploitant",
+      "action": "Appliquer les obligations du règlement IA aux fournisseurs concernés (article 111, paragraphe 3).",
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/fra",
+      "effective": "2027-08-02"
+    },
+    {
+      "id": "fr-invoicing",
+      "title": "Émission des factures électroniques et e-reporting",
+      "scope": "FR",
+      "when": {
+        "france": true,
+        "frenchSmeTax": true
+      },
+      "owner": "site",
+      "action": "Relier le système de facturation à une plateforme agréée et distinguer les opérations visées par chaque volet.",
+      "source": "https://www.impots.gouv.fr/professionnel/questions/partir-de-quand-suis-je-concerne-par-la-reforme-de-la-facturation",
+      "effective": "2027-09-01"
+    },
+    {
+      "id": "eu-ai-high-risk",
+      "title": "Obligations relatives aux systèmes d’IA à haut risque de l’annexe III",
+      "scope": "UE",
+      "when": {
+        "highRiskAi": true
+      },
+      "owner": "exploitant",
+      "action": "Qualifier le système et le rôle de l’exploitant et préparer la documentation, les contrôles et la surveillance applicables.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/fra",
+      "effective": "2027-12-02"
+    },
+    {
+      "id": "eu-cra",
+      "title": "Exigences principales du Cyber Resilience Act",
+      "scope": "UE",
+      "when": {
+        "commercialSoftware": true
+      },
+      "owner": "exploitant",
+      "action": "Examiner la mise sur le marché, la conformité du produit et la gestion des vulnérabilités. Les obligations de notification suivent un calendrier distinct.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/fra",
+      "effective": "2027-12-11"
+    }
+  ]
+}
