@@ -1,6 +1,7 @@
 parameters:
     env(LEGAL_CONNECTOR_TOKEN): ''
     env(LEGAL_ALLOWED_ORIGINS): ''
+    env(LEGAL_TRUSTED_PROXIES): ''
 
 services:
     _defaults:

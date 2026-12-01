@@ -14,15 +14,22 @@ WORKDIR /var/www/html
 FROM node:24-bookworm-slim AS frontend
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
-COPY . .
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+COPY tsconfig.json vite.config.js ./
+COPY assets ./assets
 RUN npm run build
 
 FROM php-base AS app
 COPY --chown=www-data:www-data composer.json composer.lock ./
-RUN COMPOSER_ALLOW_SUPERUSER=1 composer install \
-    --no-interaction --no-dev --prefer-dist --no-plugins --no-scripts --no-autoloader
-COPY --chown=www-data:www-data . .
+RUN --mount=type=cache,target=/tmp/composer-cache,sharing=locked \
+    COMPOSER_CACHE_DIR=/tmp/composer-cache COMPOSER_MAX_PARALLEL_HTTP=4 COMPOSER_ALLOW_SUPERUSER=1 composer install \
+    --no-interaction --no-progress --no-dev --prefer-dist --no-plugins --no-scripts --no-autoloader
+COPY --chown=www-data:www-data bin ./bin
+COPY --chown=www-data:www-data config ./config
+COPY --chown=www-data:www-data migrations ./migrations
+COPY --chown=www-data:www-data public ./public
+COPY --chown=www-data:www-data src ./src
+COPY --chown=www-data:www-data templates ./templates
 RUN COMPOSER_ALLOW_SUPERUSER=1 composer dump-autoload --no-dev --classmap-authoritative --no-scripts
 COPY --from=frontend --chown=www-data:www-data /app/public/build ./public/build
 ENTRYPOINT ["legal-entrypoint"]

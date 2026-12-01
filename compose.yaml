@@ -14,6 +14,7 @@ services:
       LEGAL_PUBLIC_ORIGIN: "${LEGAL_PUBLIC_ORIGIN:-http://localhost:18807}"
       LEGAL_SITE_ORIGIN: "${LEGAL_SITE_ORIGIN:-http://localhost:5173}"
       LEGAL_ALLOWED_ORIGINS: "${LEGAL_ALLOWED_ORIGINS:-}"
+      LEGAL_TRUSTED_PROXIES: "${LEGAL_TRUSTED_PROXIES:-}"
     depends_on:
       db:
         condition: service_healthy

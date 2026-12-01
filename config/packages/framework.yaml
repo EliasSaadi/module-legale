@@ -1,6 +1,8 @@
 framework:
     secret: '%env(APP_SECRET)%'
     csrf_protection: true
+    trusted_proxies: '%env(LEGAL_TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port']
     session:
         name: legal_session
         cookie_httponly: true
