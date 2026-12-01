@@ -1,0 +1,12 @@
+{% extends 'public/layout.html.twig' %}
+
+{% block title %}{{ lang == 'en' ? 'Request received' : 'Demande reçue' }}{% endblock %}
+
+{% block content %}
+<section class="legal-panel">
+    <h1>{{ block('title') }}</h1>
+    <p>{{ lang == 'en' ? 'Submission ID' : 'Référence de dépôt' }} <strong>{{ receipt.id }}</strong></p>
+    {% if receipt.reference %}<p>{{ lang == 'en' ? 'Reference' : 'Référence' }} <strong>{{ receipt.reference }}</strong></p>{% endif %}
+    <a class="legal-button legal-button--primary" href="{{ path('legal_request_receipt', {id: receipt.id, lang: lang}) }}">{{ lang == 'en' ? 'Download the receipt' : 'Télécharger l’accusé de réception' }}</a>
+</section>
+{% endblock %}

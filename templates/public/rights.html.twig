@@ -1,0 +1,59 @@
+{% extends 'public/layout.html.twig' %}
+
+{% block title %}{{ lang == 'en' ? 'Submit a request' : 'Déposer une demande' }}{% endblock %}
+
+{% block content %}
+<header class="legal-page-heading">
+    <h1>{{ block('title') }}</h1>
+    <p>{{ lang == 'en' ? 'The operator will use the details you enter to handle your request. Leave passwords, identity documents and sensitive information out of this form.' : 'L’exploitant utilise les informations saisies pour traiter ta demande. Évite les mots de passe, pièces d’identité ou données sensibles.' }}</p>
+    {% if privacyAvailable %}
+        <a href="{{ path('legal_document', {key: 'privacy', lang: lang}) }}">{{ lang == 'en' ? 'Privacy policy' : 'Politique de confidentialité' }}</a>
+    {% endif %}
+</header>
+<form method="get" action="{{ path('legal_rights') }}" class="legal-form legal-actions">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    <label class="legal-field">{{ lang == 'en' ? 'Request type' : 'Objet' }}
+        <select name="choice">
+            {% for type, label in types %}
+                <option value="{{ type }}"{% if type == form.type %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button class="legal-button" type="submit">{{ lang == 'en' ? 'Choose request type' : 'Choisir l’objet' }}</button>
+</form>
+{% if error %}<p class="legal-status" data-state="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="{{ path('legal_rights', {lang: lang}) }}" class="legal-form legal-panel">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('public-request') }}">
+    <input type="hidden" name="step" value="review">
+    <input type="hidden" name="type" value="{{ form.type }}">
+    <h2>{{ types[form.type]|default(form.type) }}</h2>
+    <label class="legal-field">{{ lang == 'en' ? 'Name' : 'Nom' }}
+        <input name="name" value="{{ form.name|default('') }}" maxlength="160" autocomplete="name"{% if form.type in ['withdraw','appeal'] %} required{% endif %}>
+    </label>
+    <label class="legal-field">{{ lang == 'en' ? 'Email address' : 'Adresse e-mail' }}
+        <input name="email" type="email" value="{{ form.email|default('') }}" maxlength="254" autocomplete="email"{% if form.type != 'report' %} required{% endif %}>
+    </label>
+    {% if form.type in ['withdraw', 'appeal'] %}
+        <label class="legal-field">{{ lang == 'en' ? 'Contract or decision reference' : 'Référence du contrat ou de la décision' }}
+            <input name="reference" value="{{ form.reference|default('') }}" maxlength="160" required>
+        </label>
+    {% endif %}
+    {% if form.type == 'report' %}
+        <label class="legal-field">{{ lang == 'en' ? 'Exact URL of the content' : 'Adresse précise du contenu' }}
+            <input name="resource" type="url" value="{{ form.resource|default('') }}" maxlength="2000" required>
+        </label>
+        <label class="legal-check"><input name="goodFaith" type="checkbox" value="1" required{% if form.goodFaith|default(false) %} checked{% endif %}>
+            {{ lang == 'en' ? 'I confirm that this notice is accurate and complete to the best of my knowledge.' : 'Je confirme que ce signalement est exact et complet à ma connaissance.' }}
+        </label>
+        <label class="legal-check"><input name="protectedNotice" type="checkbox" value="1"{% if form.protectedNotice|default(false) %} checked{% endif %}>
+            {{ lang == 'en' ? 'This concerns an offence under Articles 3 to 7 of Directive 2011/93/EU. I wish to omit my contact details.' : 'Je signale une infraction visée par les articles 3 à 7 de la directive 2011/93/UE et souhaite omettre mes coordonnées.' }}
+        </label>
+    {% endif %}
+    <label class="legal-field">{{ lang == 'en' ? 'Description' : 'Description' }}
+        <textarea name="details" maxlength="4000" rows="5"{% if form.type != 'withdraw' %} required{% endif %}>{{ form.details|default('') }}</textarea>
+    </label>
+    <button type="submit" class="legal-button legal-button--primary">
+        {{ form.type == 'withdraw' ? (lang == 'en' ? 'Review withdrawal' : 'Renoncer au contrat ici') : (lang == 'en' ? 'Review the request' : 'Préparer la demande') }}
+    </button>
+</form>
+{% endblock %}

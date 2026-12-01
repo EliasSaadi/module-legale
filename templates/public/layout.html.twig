@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<header class="legal-public-header">
+    <div class="legal-public-inner">
+        <a href="{{ path('legal_public', {lang: english|default(lang == 'en') ? 'en' : 'fr'}) }}">{{ english|default(lang == 'en') ? 'Legal information' : 'Informations légales' }}</a>
+    </div>
+</header>
+<main class="legal-public-main legal-public-inner">
+    {% block content %}{% endblock %}
+</main>
+{% endblock %}

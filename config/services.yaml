@@ -1,0 +1,26 @@
+parameters:
+    env(LEGAL_CONNECTOR_TOKEN): ''
+    env(LEGAL_ALLOWED_ORIGINS): ''
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $adminPassword: '%env(LEGAL_ADMIN_PASSWORD)%'
+            $connectorToken: '%env(LEGAL_CONNECTOR_TOKEN)%'
+            $publicOrigin: '%env(LEGAL_PUBLIC_ORIGIN)%'
+            $siteOrigin: '%env(LEGAL_SITE_ORIGIN)%'
+            $extraOrigins: '%env(LEGAL_ALLOWED_ORIGINS)%'
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Domain/Problem.php'
+            - '../src/Domain/Input.php'
+            - '../src/Domain/LifecycleState.php'
+            - '../src/Http/JsonInput.php'
+    App\Controller\PublicController:
+        arguments:
+            $consentLimiter: '@limiter.public_consents'
+            $requestLimiter: '@limiter.public_requests'

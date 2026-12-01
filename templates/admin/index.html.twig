@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration légale{% endblock %}
+{% block body_class %}legal-admin{% endblock %}
+{% block head %}<script type="module" src="/build/admin.js"></script>{% endblock %}
+{% block body %}
+    <div id="legal-admin" data-logout-token="{{ csrf_token('logout') }}"></div>
+    <noscript><main class="legal-public-inner legal-public-main"><h1>Administration légale</h1><p>Active JavaScript pour ouvrir le back-office.</p></main></noscript>
+{% endblock %}
