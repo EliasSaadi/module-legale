@@ -64,17 +64,19 @@ test('le parcours Twig permet de confirmer et télécharger une rétractation sa
   await configure(request, admin, { profile: consumerProfile });
   const stateBefore = await httpStatus(await request.get('/v1/admin/state'), 200);
   const known = new Set((await stateBefore.json()).requests.map(entry => entry.id));
+  const name = 'Cliente fictive';
   const reference = identifier('contrat-fictif');
+  const details = 'Exercice fictif du droit de rétractation.';
 
   const visitor = await browser.newContext({ javaScriptEnabled: false, baseURL: appOrigin, acceptDownloads: true });
   try {
     const page = await visitor.newPage();
     await page.goto('/rights?type=withdraw');
     await expect(page.locator('[name="type"]')).toHaveValue('withdraw');
-    await page.locator('[name="name"]').fill('Cliente fictive');
+    await page.locator('[name="name"]').fill(name);
     await page.locator('[name="email"]').fill('client@example.test');
     await page.locator('[name="reference"]').fill(reference);
-    await page.locator('[name="details"]').fill('Exercice fictif du droit de rétractation.');
+    await page.locator('[name="details"]').fill(details);
     await page.getByRole('button', { name: 'Renoncer au contrat ici', exact: true }).click();
     await expect(page.getByText(reference, { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'Confirmer la rétractation', exact: true }).click();
@@ -83,13 +85,19 @@ test('le parcours Twig permet de confirmer et télécharger une rétractation sa
     await expect(receiptLink).toBeVisible();
     const [download] = await Promise.all([page.waitForEvent('download'), receiptLink.click()]);
     expect(await download.failure()).toBeNull();
-    expect(await readFile(await download.path(), 'utf8')).toContain(reference);
+    const receipt = await readFile(await download.path(), 'utf8');
+    expect(receipt).toContain(name);
+    expect(receipt).toContain(reference);
+    expect(receipt).toContain(details);
 
     const stateAfter = await httpStatus(await request.get('/v1/admin/state'), 200);
     const withdrawn = (await stateAfter.json()).requests.find(entry => entry.type === 'withdraw' && !known.has(entry.id));
     expect(withdrawn).toBeTruthy();
     const filed = await httpStatus(await request.get('/v1/admin/requests/' + withdrawn.id), 200);
-    expect((await filed.json()).body).toMatchObject({ reference, email: 'client@example.test' });
+    const { body, received_at: receivedAt } = await filed.json();
+    expect(body).toMatchObject({ name, reference, details, email: 'client@example.test' });
+    expect(receivedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$/);
+    expect(receipt).toContain(receivedAt);
     await httpStatus(await request.post('/v1/admin/requests/' + withdrawn.id, {
       headers: admin,
       data: { action: 'manual_ack', note: 'Accusé fictif téléchargé pendant le test.' },
