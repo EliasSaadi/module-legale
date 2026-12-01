@@ -37,7 +37,18 @@ Les endpoints `/v1/admin/state`, `/v1/admin/config`, `/v1/admin/documents/{key}/
 
 ## Connecteurs
 
-Le site récupère les actions métier au moyen d’un jeton Bearer et de `POST /v1/connector/claim`. Il rend le résultat à `POST /v1/connector/tasks/{id}/result`. La vérification documentée et l’identifiant interne du site précèdent l’envoi d’une action d’effacement ou de portabilité. `POST /v1/connector/acceptances` conserve la version effectivement acceptée. `GET /v1/connector/sellers/{ref}` restitue l’état du contrôle vendeur. Les requêtes en doublon et l’attribution concurrente des tâches font partie des régressions à surveiller.
+Le connecteur s’exécute côté serveur. Chaque requête porte l’en-tête `Authorization: Bearer <LEGAL_CONNECTOR_TOKEN>`. Les corps de requête sont au format JSON.
+
+| Route | Contrat |
+| --- | --- |
+| `POST /v1/connector/claim` | Renvoie `{ "task": null }` ou une tâche avec `id`, `requestId`, `action`, `requestType`, `receivedAt`, `leaseId`, `leaseUntil` et `payload`. La tâche est attribuée pour cinq minutes. |
+| `POST /v1/connector/tasks/{id}/result` | Transmet `leaseId`, `status` (`done` ou `failed`) et `result` (référence ou détail du résultat). Un nouvel essai du même résultat avec la même attribution est accepté. |
+| `POST /v1/connector/acceptances` | Transmet `id`, `subject`, `locale` et le `digest` de la version des CGU ou CGV présentée. Le `digest` est fourni par l’API publique du document. Si la version a changé, le site présente le document à jour. |
+| `GET /v1/connector/sellers/{ref}` | Renvoie `verified` et `updatedAt` pour l’identifiant vendeur utilisé sur le site. |
+
+Utilise l’identifiant de tâche comme clé d’idempotence dans le système métier. Une tâche non terminée peut être réattribuée après l’expiration de `leaseUntil`. Les actions d’effacement et de portabilité sont transférées après une vérification documentée avec la référence interne `payload.target`.
+
+La tâche `acknowledge` fournit l’adresse de réception, le nom, la référence, les précisions et, pour un signalement, l’adresse du contenu. Pour une rétractation, utilise `receivedAt` et la déclaration confirmée pour adresser l’accusé sur support durable. Consigne dans `result` la référence de cette communication.
 
 ## Habillage
 
