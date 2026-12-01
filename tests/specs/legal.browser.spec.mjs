@@ -64,17 +64,19 @@ test('le parcours Twig permet de confirmer et télécharger une rétractation sa
   await configure(request, admin, { profile: consumerProfile });
   const stateBefore = await httpStatus(await request.get('/v1/admin/state'), 200);
   const known = new Set((await stateBefore.json()).requests.map(entry => entry.id));
+  const name = 'Cliente fictive';
   const reference = identifier('contrat-fictif');
+  const details = 'Exercice fictif du droit de rétractation.';
 
   const visitor = await browser.newContext({ javaScriptEnabled: false, baseURL: appOrigin, acceptDownloads: true });
   try {
     const page = await visitor.newPage();
     await page.goto('/rights?type=withdraw');
     await expect(page.locator('[name="type"]')).toHaveValue('withdraw');
-    await page.locator('[name="name"]').fill('Cliente fictive');
+    await page.locator('[name="name"]').fill(name);
     await page.locator('[name="email"]').fill('client@example.test');
     await page.locator('[name="reference"]').fill(reference);
-    await page.locator('[name="details"]').fill('Exercice fictif du droit de rétractation.');
+    await page.locator('[name="details"]').fill(details);
     await page.getByRole('button', { name: 'Renoncer au contrat ici', exact: true }).click();
     await expect(page.getByText(reference, { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'Confirmer la rétractation', exact: true }).click();
@@ -83,13 +85,19 @@ test('le parcours Twig permet de confirmer et télécharger une rétractation sa
     await expect(receiptLink).toBeVisible();
     const [download] = await Promise.all([page.waitForEvent('download'), receiptLink.click()]);
     expect(await download.failure()).toBeNull();
-    expect(await readFile(await download.path(), 'utf8')).toContain(reference);
+    const receipt = await readFile(await download.path(), 'utf8');
+    expect(receipt).toContain(name);
+    expect(receipt).toContain(reference);
+    expect(receipt).toContain(details);
 
     const stateAfter = await httpStatus(await request.get('/v1/admin/state'), 200);
     const withdrawn = (await stateAfter.json()).requests.find(entry => entry.type === 'withdraw' && !known.has(entry.id));
     expect(withdrawn).toBeTruthy();
     const filed = await httpStatus(await request.get('/v1/admin/requests/' + withdrawn.id), 200);
-    expect((await filed.json()).body).toMatchObject({ reference, email: 'client@example.test' });
+    const { body, received_at: receivedAt } = await filed.json();
+    expect(body).toMatchObject({ name, reference, details, email: 'client@example.test' });
+    expect(receivedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$/);
+    expect(receipt).toContain(receivedAt);
     await httpStatus(await request.post('/v1/admin/requests/' + withdrawn.id, {
       headers: admin,
       data: { action: 'manual_ack', note: 'Accusé fictif téléchargé pendant le test.' },
@@ -114,13 +122,23 @@ test('le bandeau bloque les scripts jusqu’au choix, active seulement la finali
   const measurement = page.locator('#measurement');
   const marketing = page.locator('#marketing');
 
+  async function restore(id) {
+    const response = await httpStatus(await request.post('/v1/consents/restore', {
+      headers: { Origin: siteOrigin }, data: { id },
+    }), 200);
+    return (await response.json()).receipt;
+  }
+
   async function save(button, choices) {
     const response = page.waitForResponse(item =>
       item.url() === appOrigin + '/v1/consents' && item.request().method() === 'POST');
     await dialog.getByRole('button', { name: button, exact: true }).click();
     const stored = await response;
     expect(stored.status()).toBe(201);
-    const receipt = await stored.json();
+    // Le retrait recharge la page. L’API de restauration fournit le reçu indépendamment de cette navigation.
+    const { id } = stored.request().postDataJSON();
+    const receipt = await restore(id);
+    expect(receipt).toMatchObject({ id });
     expect(receipt.choices).toEqual(choices);
     await expect(dialog).toBeHidden();
     return receipt;
@@ -147,16 +165,17 @@ test('le bandeau bloque les scripts jusqu’au choix, active seulement la finali
   expect(trackerRequests).toEqual(['/assets/measurement.js']);
 
   await preferences.click();
-  const refused = await save('Tout refuser', { measurement: false, marketing: false });
+  const [refused] = await Promise.all([
+    save('Tout refuser', { measurement: false, marketing: false }),
+    page.waitForEvent('framenavigated', frame => frame === page.mainFrame()),
+  ]);
   await expect(measurement).toHaveText('Mesure inactive');
   await expect(preferences).toBeVisible();
   expect(await page.evaluate(() => window.LegalModule.ready)).toBe(true);
+  await expect(dialog).toBeHidden();
   expect(trackerRequests).toEqual(['/assets/measurement.js']);
 
-  const discarded = await httpStatus(await request.post('/v1/consents/restore', {
-    headers: { Origin: siteOrigin }, data: { id: accepted.id },
-  }), 200);
-  expect((await discarded.json()).receipt).toBeNull();
+  expect(await restore(accepted.id)).toBeNull();
   const proof = await httpStatus(await request.get('/v1/admin/proofs', {
     params: { kind: 'consent', id: refused.id },
   }), 200);
