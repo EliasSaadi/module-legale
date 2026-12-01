@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maquette du module légal</title>
+  <style>
+:root {
+  color-scheme: light;
+  --legal-ink: #171717;
+  --legal-muted: #595959;
+  --legal-paper: #fff;
+  --legal-canvas: #f7f7f7;
+  --legal-tint: #ededed;
+  --legal-line: #d6d6d6;
+  --legal-control: #737373;
+  --legal-radius: 0.375rem;
+  --legal-gutter: clamp(1rem, 3vw, 2.5rem);
+  --legal-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --legal-prose: Georgia, "Times New Roman", serif;
+  font-family: var(--legal-font);
+  color: var(--legal-ink);
+  background: var(--legal-canvas);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-block-size: 100vh;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--legal-paper);
+  background: var(--legal-ink);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  line-height: 1.18;
+}
+
+h1 {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  letter-spacing: -0.035em;
+}
+
+h2 {
+  font-size: clamp(1.2rem, 2.25vw, 1.5rem);
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: 1.0625rem;
+}
+
+p {
+  margin-block: 0 1rem;
+}
+
+small {
+  font-size: 0.875rem;
+}
+
+:is(code, kbd, pre, .legal-reference) {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  overflow: auto;
+  padding: 1rem;
+  background: var(--legal-canvas);
+  border: 1px solid var(--legal-line);
+  border-radius: var(--legal-radius);
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.legal-muted {
+  color: var(--legal-muted);
+}
+
+.legal-skip-link {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  transform: translateY(-160%);
+  padding: 0.75rem 1rem;
+  color: var(--legal-paper);
+  background: var(--legal-ink);
+  border-radius: var(--legal-radius);
+}
+
+.legal-skip-link:focus {
+  transform: none;
+  outline-color: var(--legal-ink);
+}
+
+.legal-page {
+  background: var(--legal-paper);
+}
+
+.legal-public-header,
+.legal-page > footer {
+  border-block-end: 1px solid var(--legal-line);
+}
+
+.legal-public-inner,
+.legal-page > main:not(.legal-content):not(:has(.legal-shell)) {
+  inline-size: min(100% - 2 * var(--legal-gutter), 68rem);
+  margin-inline: auto;
+}
+
+.legal-public-header .legal-public-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  min-block-size: 4.5rem;
+}
+
+.legal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 44px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: -0.025em;
+}
+
+.legal-brand-mark {
+  display: inline-grid;
+  inline-size: 2rem;
+  block-size: 2rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-items: center;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font-family: var(--legal-prose);
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.legal-public-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.125rem;
+  font-size: 0.9375rem;
+}
+
+.legal-public-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.legal-public-main,
+.legal-page > main:not(.legal-content):not(:has(.legal-shell)) {
+  padding-block: clamp(2rem, 6vw, 4.5rem) 4rem;
+}
+
+.legal-page > footer,
+.legal-public-footer {
+  padding-block: 1.5rem;
+  border-block-start: 1px solid var(--legal-line);
+  border-block-end: 0;
+  color: var(--legal-muted);
+  font-size: 0.875rem;
+}
+
+.legal-public-footer .legal-public-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.legal-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.legal-page-heading p {
+  max-inline-size: 65ch;
+  margin-block: 0.5rem 0;
+  color: var(--legal-muted);
+}
+
+.legal-public-main h1,
+.legal-page > main > h1,
+.legal-document h1 {
+  font-family: var(--legal-prose);
+  font-size: clamp(2.125rem, 6vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.legal-breadcrumb {
+  margin-block-end: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--legal-muted);
+}
+
+.legal-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.legal-document-layout {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.legal-document-layout > .legal-document {
+  grid-column: span 9;
+}
+
+.legal-document-layout > :is(aside, nav) {
+  grid-column: span 3;
+}
+
+.legal-document {
+  max-inline-size: 72ch;
+  overflow-wrap: anywhere;
+}
+
+.legal-document h2 {
+  margin-block: 2rem 0.75rem;
+}
+
+.legal-document h3 {
+  margin-block: 1.5rem 0.5rem;
+}
+
+.legal-document :is(ul, ol) {
+  padding-inline-start: 1.5rem;
+}
+
+.legal-document :is(p, li) {
+  line-height: 1.7;
+}
+
+.legal-document section {
+  margin-block-start: 2rem;
+}
+
+.legal-document > header {
+  padding-block-end: 1.5rem;
+  margin-block-end: 1.5rem;
+  border-block-end: 1px solid var(--legal-line);
+}
+
+.legal-document-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-block: 1rem 0;
+  color: var(--legal-muted);
+  font-size: 0.875rem;
+}
+
+.legal-document-toc {
+  border-block-start: 1px solid var(--legal-ink);
+  padding-block-start: 0.875rem;
+  color: var(--legal-muted);
+  font-size: 0.9375rem;
+}
+
+.legal-document-toc :is(ul, ol) {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.legal-document-toc a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.legal-link-list {
+  padding: 0;
+  margin-block: 0.75rem 0;
+  list-style: none;
+  border-block-start: 1px solid var(--legal-line);
+}
+
+.legal-link-list li + li {
+  border-block-start: 1px solid var(--legal-line);
+}
+
+.legal-link-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 44px;
+  padding-block: 0.875rem;
+  text-decoration: none;
+}
+
+.legal-link-list a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.legal-link-list small {
+  display: block;
+  color: var(--legal-muted);
+}
+
+.legal-link-arrow {
+  color: var(--legal-muted);
+  flex: 0 0 auto;
+}
+
+.legal-shell {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  align-items: start;
+  min-block-size: 100vh;
+  background: var(--legal-canvas);
+}
+
+.legal-sidebar {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-block-size: 100vh;
+  max-block-size: 100vh;
+  overflow: auto;
+  padding: 1.125rem;
+  background: var(--legal-paper);
+  border-inline-end: 1px solid var(--legal-line);
+}
+
+.legal-sidebar > .legal-brand {
+  padding: 0.25rem 0.375rem;
+}
+
+.legal-sidebar > footer,
+.legal-sidebar-footer {
+  margin-block-start: auto;
+  padding-block-start: 0.875rem;
+  border-block-start: 1px solid var(--legal-line);
+  font-size: 0.875rem;
+}
+
+.legal-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.legal-nav ul {
+  display: flex;
+  flex-direction: inherit;
+  flex-wrap: inherit;
+  gap: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+.legal-nav li {
+  list-style: none;
+}
+
+.legal-nav :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--legal-radius);
+  color: var(--legal-muted);
+  background: transparent;
+  font-size: 0.9375rem;
+  text-align: start;
+  text-decoration: none;
+}
+
+.legal-nav :is(a, button):hover {
+  color: var(--legal-ink);
+  background: var(--legal-canvas);
+}
+
+.legal-nav :is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"], .is-active) {
+  border-color: var(--legal-line);
+  color: var(--legal-ink);
+  background: var(--legal-tint);
+  font-weight: 650;
+}
+
+.legal-content {
+  inline-size: min(100%, 88rem);
+  min-inline-size: 0;
+  padding: clamp(1.5rem, 3.5vw, 3.25rem) var(--legal-gutter) 3rem;
+  margin-inline: auto;
+}
+
+.legal-panel {
+  min-inline-size: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--legal-line);
+  border-radius: var(--legal-radius);
+  background: var(--legal-paper);
+}
+
+.legal-panel:has(> .legal-table) {
+  overflow-x: auto;
+}
+
+.legal-panel + .legal-panel {
+  margin-block-start: 1rem;
+}
+
+.legal-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  margin-block-end: 1rem;
+}
+
+.legal-panel-heading p {
+  margin-block: 0.375rem 0;
+  color: var(--legal-muted);
+  font-size: 0.875rem;
+}
+
+.legal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.legal-grid > .legal-panel + .legal-panel {
+  margin-block-start: 0;
+}
+
+.legal-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.legal-button,
+:where(.legal-page, .legal-content, .legal-sidebar) :where(button, input[type="submit"]):not(:where(.legal-nav button)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--legal-control);
+  border-radius: var(--legal-radius);
+  color: var(--legal-ink);
+  background: var(--legal-paper);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.legal-button:hover,
+:where(.legal-page, .legal-content, .legal-sidebar) :where(button, input[type="submit"]):not(:where(.legal-nav button)):hover {
+  background: var(--legal-tint);
+}
+
+.legal-button--primary {
+  color: var(--legal-paper);
+  background: var(--legal-ink);
+  border-color: var(--legal-ink);
+}
+
+.legal-button--primary:hover {
+  background: #383838;
+}
+
+.legal-button:disabled,
+.legal-button--primary:disabled,
+:where(.legal-page, .legal-content, .legal-sidebar) :where(button, input[type="submit"]):disabled {
+  color: var(--legal-muted);
+  background: var(--legal-tint);
+  border-color: var(--legal-line);
+  cursor: not-allowed;
+}
+
+.legal-button--primary:focus-visible {
+  outline-color: var(--legal-ink);
+}
+
+.legal-form {
+  max-inline-size: 44rem;
+}
+
+.legal-form :is(.legal-panel, fieldset) + :is(.legal-panel, fieldset) {
+  margin-block-start: 1rem;
+}
+
+:is(.legal-page, .legal-content) fieldset {
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--legal-line);
+  border-radius: var(--legal-radius);
+}
+
+:is(.legal-page, .legal-content) legend {
+  padding-inline: 0.25rem;
+  font-weight: 650;
+}
+
+.legal-field,
+:is(.legal-page, .legal-content) label:has(> :is(input, select, textarea):not([type="checkbox"], [type="radio"])) {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+  margin-block-end: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.legal-field small,
+.legal-field-hint {
+  color: var(--legal-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+:is(.legal-page, .legal-content) :is(input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="url"], input[type="number"], select, textarea) {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--legal-control);
+  border-radius: var(--legal-radius);
+  color: var(--legal-ink);
+  background: var(--legal-paper);
+  line-height: 1.35;
+  font-weight: 400;
+}
+
+:is(.legal-page, .legal-content) textarea {
+  min-block-size: 7rem;
+  resize: vertical;
+}
+
+:is(.legal-page, .legal-content) :is(input[type="checkbox"], input[type="radio"]) {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  flex: 0 0 auto;
+  accent-color: var(--legal-ink);
+}
+
+:is(.legal-page, .legal-content) label:has(> :is(input[type="checkbox"], input[type="radio"])) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+:is(.legal-page, .legal-content) [aria-invalid="true"] {
+  border-width: 2px;
+  border-color: var(--legal-ink);
+}
+
+.legal-field-error {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.legal-table-wrap {
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+
+table.legal-table {
+  inline-size: 100%;
+  min-inline-size: 34rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  text-align: start;
+}
+
+.legal-table :is(th, td) {
+  padding: 0.875rem 0.75rem;
+  border-block-end: 1px solid var(--legal-line);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.legal-table thead th {
+  border-block-end-color: var(--legal-control);
+  color: var(--legal-muted);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.legal-table tbody tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
+
+.legal-table tbody tr:hover {
+  background: var(--legal-canvas);
+}
+
+.legal-table :is(th, td):last-child {
+  text-align: end;
+}
+
+.legal-table :is(time, .legal-reference) {
+  font-variant-numeric: tabular-nums;
+}
+
+.legal-status {
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--legal-line);
+  border-inline-start: 3px solid var(--legal-control);
+  border-radius: var(--legal-radius);
+  color: var(--legal-ink);
+  background: var(--legal-canvas);
+}
+
+.legal-status:empty {
+  display: none;
+}
+
+.legal-status:is([data-state="error"], [data-state="success"], [role="alert"]) {
+  border-inline-start-color: var(--legal-ink);
+}
+
+.legal-status p:last-child {
+  margin-block-end: 0;
+}
+
+.legal-badge {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  padding: 0.1875rem 0.5rem;
+  border: 1px solid var(--legal-control);
+  border-radius: 999rem;
+  color: var(--legal-ink);
+  background: var(--legal-paper);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.legal-badge[data-state="published"] {
+  border-color: var(--legal-ink);
+  color: var(--legal-paper);
+  background: var(--legal-ink);
+}
+
+.legal-badge[data-state="archived"] {
+  color: var(--legal-muted);
+  background: var(--legal-canvas);
+}
+
+.legal-empty {
+  max-inline-size: 60ch;
+  padding-block: 1rem;
+  color: var(--legal-muted);
+}
+
+.legal-empty h2,
+.legal-empty h3 {
+  margin-block-end: 0.5rem;
+  color: var(--legal-ink);
+}
+
+.legal-empty p {
+  margin-block-end: 0;
+}
+
+.legal-definition-list {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr);
+  gap: 0.625rem 1.25rem;
+  margin-block: 1rem;
+}
+
+.legal-definition-list dt {
+  font-weight: 650;
+}
+
+.legal-definition-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .legal-shell {
+    display: block;
+  }
+
+  .legal-sidebar {
+    position: static;
+    min-block-size: 0;
+    max-block-size: none;
+    gap: 0.375rem;
+    padding: 0.625rem var(--legal-gutter);
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--legal-line);
+  }
+
+  .legal-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .legal-nav :is(a, button) {
+    inline-size: auto;
+  }
+
+  .legal-sidebar > footer,
+  .legal-sidebar-footer {
+    margin-block-start: 0;
+    padding-block-start: 0.375rem;
+  }
+
+  .legal-document-layout {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .legal-document-layout > :is(.legal-document, aside, nav) {
+    grid-column: span 4;
+  }
+}
+
+@media (max-width: 30rem) {
+  .legal-actions > :is(.legal-button, button) {
+    flex: 1 1 100%;
+  }
+
+  .legal-definition-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+  }
+
+  .legal-definition-list dd {
+    margin-block-end: 0.625rem;
+  }
+}
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      padding: 0.5rem var(--legal-gutter);
+      border-block-end: 1px solid #d6d6d6;
+      background: #ededed;
+      font-size: 0.875rem;
+    }
+
+    .preview-toolbar > span {
+      font-weight: 650;
+    }
+
+    .preview-toolbar nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+    }
+
+    .preview-toolbar a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+    }
+
+    .preview-toolbar [aria-current="page"] {
+      font-weight: 700;
+    }
+
+    #preview-consent-status {
+      margin: 0;
+    }
+
+    .preview-filters {
+      align-items: end;
+      margin-block-end: 0.5rem;
+    }
+
+    .preview-filters .legal-field {
+      min-inline-size: min(100%, 12rem);
+      margin-block-end: 0;
+    }
+
+    .preview-public-intro {
+      max-inline-size: 60ch;
+      color: var(--legal-muted);
+      font-size: 1.0625rem;
+    }
+
+    .preview-editor-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(12rem, 2fr);
+      gap: 1rem;
+    }
+
+    .preview-editor-grid > .legal-panel {
+      margin-block-start: 0;
+    }
+
+    .preview-editor-body {
+      min-block-size: 14rem;
+    }
+
+    @media (max-width: 62rem) {
+      .preview-editor-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="preview-toolbar">
+    <span>Maquette · Données fictives</span>
+    <nav aria-label="Écrans de la maquette">
+      <a href="#documents" data-open="documents" aria-current="page">Administration</a>
+      <a href="#accueil" data-open="accueil">Espace public</a>
+      <a href="#demande" data-open="demande">Formulaire de demande</a>
+      <button type="button" class="legal-button" id="preview-open-consent">Préférences de confidentialité</button>
+    </nav>
+    <p id="preview-consent-status" role="status"></p>
+  </header>
+
+  <div class="legal-shell" id="preview-admin">
+    <aside class="legal-sidebar">
+      <a class="legal-brand" href="#documents" data-open="documents">
+        <span class="legal-brand-mark" aria-hidden="true">§</span>
+        Module légal
+      </a>
+      <nav class="legal-nav" aria-label="Administration">
+        <a href="#configuration" data-open="configuration">Configuration</a>
+        <a href="#documents" data-open="documents" aria-current="page">Documents</a>
+        <a href="#obligations" data-open="obligations">Obligations</a>
+        <a href="#demandes" data-open="demandes">Demandes</a>
+        <a href="#vendeurs" data-open="vendeurs">Vendeurs</a>
+        <a href="#preuves" data-open="preuves">Preuves et journal</a>
+      </nav>
+      <footer class="legal-sidebar-footer">
+        <div>Atelier Horizon</div>
+        <a href="#accueil" data-open="accueil">Voir l’espace public</a>
+      </footer>
+    </aside>
+
+    <main class="legal-content" id="preview-admin-content">
+      <section id="documents" data-screen="admin">
+        <header class="legal-page-heading">
+          <div>
+            <h1 tabindex="-1">Documents</h1>
+            <p>Consultez les versions publiées et préparez les mises à jour.</p>
+          </div>
+          <a class="legal-button legal-button--primary" href="#edition" data-open="edition">Créer un brouillon</a>
+        </header>
+
+        <div class="legal-panel">
+          <div class="legal-panel-heading">
+            <h2 id="documents-heading">Documents légaux</h2>
+            <div class="legal-actions preview-filters">
+              <label class="legal-field">
+                Rechercher un document
+                <input type="search" id="preview-document-query">
+              </label>
+              <label class="legal-field">
+                État
+                <select id="preview-document-filter">
+                  <option value="">Tous les états</option>
+                  <option value="published">Publié</option>
+                  <option value="draft">Brouillon</option>
+                  <option value="archived">Archivé</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="legal-table-wrap" role="region" aria-labelledby="documents-heading" tabindex="0">
+            <table class="legal-table">
+              <thead>
+                <tr>
+                  <th scope="col">Document</th>
+                  <th scope="col">État</th>
+                  <th scope="col">Version</th>
+                  <th scope="col">Mise à jour</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="preview-document-rows">
+                <tr data-version-state="published">
+                  <th scope="row">Mentions légales</th>
+                  <td><span class="legal-badge" data-state="published">Publié</span></td>
+                  <td class="legal-reference">1.2</td>
+                  <td><time datetime="2026-11-18">18 nov. 2026</time></td>
+                  <td><button type="button" class="legal-button" data-document="Mentions légales" data-version="1.2" aria-label="Ouvrir les mentions légales">Ouvrir</button></td>
+                </tr>
+                <tr data-version-state="draft">
+                  <th scope="row">Politique de confidentialité</th>
+                  <td><span class="legal-badge">Brouillon</span></td>
+                  <td class="legal-reference">1.4</td>
+                  <td><time datetime="2026-12-01">1 déc. 2026</time></td>
+                  <td><button type="button" class="legal-button" data-document="Politique de confidentialité" data-version="1.4" aria-label="Ouvrir le brouillon de la politique de confidentialité">Ouvrir</button></td>
+                </tr>
+                <tr data-version-state="published">
+                  <th scope="row">Conditions générales de vente</th>
+                  <td><span class="legal-badge" data-state="published">Publié</span></td>
+                  <td class="legal-reference">2.1</td>
+                  <td><time datetime="2026-11-22">22 nov. 2026</time></td>
+                  <td><button type="button" class="legal-button" data-document="Conditions générales de vente" data-version="2.1" aria-label="Ouvrir les conditions générales de vente version 2.1">Ouvrir</button></td>
+                </tr>
+                <tr data-version-state="archived">
+                  <th scope="row">Conditions générales de vente</th>
+                  <td><span class="legal-badge" data-state="archived">Archivé</span></td>
+                  <td class="legal-reference">2.0</td>
+                  <td><time datetime="2026-10-12">12 oct. 2026</time></td>
+                  <td><button type="button" class="legal-button" data-document="Conditions générales de vente" data-version="2.0" aria-label="Consulter les conditions générales de vente version 2.0">Consulter</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="preview-documents-empty" class="legal-empty" hidden>
+            <h3>Aucun document trouvé</h3>
+            <p>Modifiez la recherche ou l’état sélectionné.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="edition" data-screen="admin" hidden>
+        <div class="legal-breadcrumb"><a href="#documents" data-open="documents">← Documents</a></div>
+        <header class="legal-page-heading">
+          <div>
+            <h1 tabindex="-1">Édition d’une version</h1>
+            <p id="preview-editor-document">Politique de confidentialité</p>
+          </div>
+          <span class="legal-badge" id="preview-editor-badge">Brouillon</span>
+        </header>
+        <div class="preview-editor-grid">
+          <form id="preview-editor-form" class="legal-panel">
+            <div class="legal-grid">
+              <label class="legal-field">Titre du document<input id="preview-editor-title" name="title" value="Politique de confidentialité" required></label>
+              <label class="legal-field">Version<input id="preview-editor-version" name="version" value="1.4" required></label>
+            </div>
+            <label class="legal-field">
+              Langue du texte
+              <select id="preview-editor-language" name="locale">
+                <option value="fr">Français</option>
+                <option value="en">Anglais</option>
+              </select>
+            </label>
+            <label class="legal-field">
+              Contenu
+              <textarea name="body" id="preview-editor-body" class="preview-editor-body" required>Les données saisies dans un formulaire sont utilisées pour traiter votre demande.</textarea>
+            </label>
+            <div class="legal-actions">
+              <button type="submit" class="legal-button legal-button--primary" id="preview-editor-save">Enregistrer le brouillon</button>
+              <button type="button" class="legal-button" id="preview-editor-publish">Publier la version</button>
+            </div>
+            <p class="legal-status" id="preview-editor-status" role="status"></p>
+          </form>
+          <div class="legal-panel" aria-labelledby="preview-editor-preview">
+            <div class="legal-panel-heading"><h2 id="preview-editor-preview">Aperçu</h2></div>
+            <h3 id="preview-editor-preview-title">Politique de confidentialité</h3>
+            <p id="preview-editor-preview-body">Les données saisies dans un formulaire sont utilisées pour traiter votre demande.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="configuration" data-screen="admin" hidden>
+        <header class="legal-page-heading"><div><h1 tabindex="-1">Configuration</h1><p>Renseignez l’identité et les coordonnées publiques du site.</p></div></header>
+        <form class="legal-panel legal-form" id="preview-config-form">
+          <div class="legal-panel-heading"><h2>Éditeur du site</h2></div>
+          <label class="legal-field">Nom du site<input name="site" value="Atelier Horizon" required></label>
+          <label class="legal-field">Adresse de contact<input type="email" name="email" value="contact@atelier-horizon.example" required></label>
+          <button type="submit" class="legal-button legal-button--primary">Enregistrer la configuration</button>
+          <p class="legal-status" id="preview-config-status" role="status"></p>
+        </form>
+      </section>
+
+      <section id="obligations" data-screen="admin" hidden>
+        <header class="legal-page-heading"><div><h1 tabindex="-1">Obligations</h1><p>Consultez les règles liées au profil déclaré du site.</p></div></header>
+        <div class="legal-grid">
+          <article class="legal-panel">
+            <div class="legal-panel-heading"><h2>Information sur les traitements</h2><span class="legal-badge">Applicable</span></div>
+            <p>Identifiez le responsable du traitement, les finalités et les coordonnées de contact.</p>
+            <a href="#document" data-open="document">Voir la politique de confidentialité</a>
+          </article>
+          <article class="legal-panel">
+            <div class="legal-panel-heading"><h2>Rétractation en ligne</h2><span class="legal-badge">À qualifier</span></div>
+            <p>Précisez le type de contrats proposés par le site.</p>
+            <a href="#configuration" data-open="configuration">Consulter le profil</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="demandes" data-screen="admin" hidden>
+        <header class="legal-page-heading"><div><h1 tabindex="-1">Demandes</h1><p>Examinez les demandes et suivez leur échéance.</p></div></header>
+        <div class="legal-panel">
+          <div class="legal-panel-heading"><h2 id="preview-demands-heading">Demandes reçues</h2></div>
+          <div class="legal-table-wrap" role="region" aria-labelledby="preview-demands-heading" tabindex="0">
+            <table class="legal-table">
+              <thead><tr><th scope="col">Référence</th><th scope="col">Type</th><th scope="col">État</th><th scope="col">Échéance</th><th scope="col">Action</th></tr></thead>
+              <tbody>
+                <tr><th scope="row" class="legal-reference">DEM-1042</th><td>Effacement</td><td><span class="legal-badge">Reçue</span></td><td><time datetime="2026-12-18">18 déc. 2026</time></td><td><a href="#demande-detail" class="legal-button" data-open="demande-detail">Ouvrir</a></td></tr>
+                <tr><th scope="row" class="legal-reference">DEM-1033</th><td>Signalement</td><td><span class="legal-badge" data-state="archived">Clôturée</span></td><td>—</td><td><span class="legal-muted">Traité</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="demande-detail" data-screen="admin" hidden>
+        <div class="legal-breadcrumb"><a href="#demandes" data-open="demandes">← Demandes</a></div>
+        <header class="legal-page-heading"><div><h1 tabindex="-1">Demande DEM-1042</h1><p>Effacement des données</p></div><span class="legal-badge">Reçue</span></header>
+        <article class="legal-panel">
+          <div class="legal-panel-heading"><h2>Informations de la demande</h2></div>
+          <dl class="legal-definition-list">
+            <dt>Réception</dt><dd><time datetime="2026-11-18">18 novembre 2026</time></dd>
+            <dt>Échéance</dt><dd><time datetime="2026-12-18">18 décembre 2026</time></dd>
+            <dt>Adresse de contact</dt><dd>camille@exemple.invalid</dd>
+            <dt>Objet</dt><dd>Suppression des données associées à un compte.</dd>
+          </dl>
+          <p class="legal-status">Examinez la demande avant de transmettre une action au site.</p>
+        </article>
+      </section>
+
+      <section id="vendeurs" data-screen="admin" hidden>
+        <header class="legal-page-heading"><div><h1 tabindex="-1">Vendeurs</h1><p>Suivez les vérifications des vendeurs de la place de marché.</p></div></header>
+        <div class="legal-panel"><div class="legal-empty"><h2>Aucun vendeur enregistré</h2><p>Les vérifications associées à un vendeur apparaîtront ici.</p></div></div>
+      </section>
+
+      <section id="preuves" data-screen="admin" hidden>
+        <header class="legal-page-heading"><div><h1 tabindex="-1">Preuves et journal</h1><p>Retrouvez un évènement à partir de sa référence.</p></div></header>
+        <form id="preview-proof-form" class="legal-panel legal-form">
+          <div class="legal-panel-heading"><h2>Rechercher une preuve</h2></div>
+          <label class="legal-field">Référence de consentement<input name="proof" placeholder="Exemple DEMO-2458" required></label>
+          <button type="submit" class="legal-button legal-button--primary">Rechercher</button>
+          <p class="legal-status" id="preview-proof-status" role="status"></p>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div class="legal-page" id="preview-public" hidden>
+    <a class="legal-skip-link" href="#preview-public-content">Aller au contenu</a>
+    <header class="legal-public-header">
+      <div class="legal-public-inner">
+        <a class="legal-brand" href="#accueil" data-open="accueil">
+          <span class="legal-brand-mark" aria-hidden="true">§</span>
+          Atelier Horizon
+        </a>
+        <nav class="legal-public-nav" aria-label="Espace public">
+          <a href="#accueil" data-open="accueil">Documents légaux</a>
+          <a href="#demande" data-open="demande">Déposer une demande</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-public-main legal-public-inner" id="preview-public-content" tabindex="-1">
+      <section id="accueil" data-screen="public" hidden>
+        <header class="legal-page-heading">
+          <div>
+            <h1 tabindex="-1">Documents et demandes</h1>
+            <p class="preview-public-intro">Consultez les documents d’Atelier Horizon et retrouvez le formulaire correspondant à votre démarche.</p>
+          </div>
+        </header>
+        <div class="legal-grid">
+          <div class="legal-panel">
+            <h2>Documents publiés</h2>
+            <ul class="legal-link-list">
+              <li><a href="#document" data-open="document"><strong>Politique de confidentialité</strong><span class="legal-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a href="#mentions" data-open="mentions"><strong>Mentions légales</strong><span class="legal-link-arrow" aria-hidden="true">→</span></a></li>
+            </ul>
+          </div>
+          <div class="legal-panel">
+            <h2>Déposer une demande</h2>
+            <ul class="legal-link-list">
+              <li><a href="#demande" data-open="demande" data-request="access"><span><strong>Exercer vos droits RGPD</strong><small>Accès ou effacement des données</small></span><span class="legal-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a href="#demande" data-open="demande" data-request="withdraw"><strong>Demander une rétractation</strong><span class="legal-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a href="#demande" data-open="demande" data-request="report"><strong>Signaler un contenu</strong><span class="legal-link-arrow" aria-hidden="true">→</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="document" data-screen="public" hidden>
+        <div class="legal-breadcrumb"><a href="#accueil" data-open="accueil">← Documents légaux</a></div>
+        <div class="legal-document-layout">
+          <article class="legal-document">
+            <header>
+              <h1 tabindex="-1">Politique de confidentialité</h1>
+              <div class="legal-document-meta">
+                <span>Version 1.3</span>
+                <span>Publiée le <time datetime="2026-11-18">18 novembre 2026</time></span>
+                <span>Français</span>
+                <a href="#document-en" data-open="document-en" lang="en" hreflang="en">English</a>
+              </div>
+            </header>
+            <section id="finalites" aria-labelledby="finalites-title">
+              <h2 id="finalites-title">Utilisation de vos données</h2>
+              <p>Les informations que vous transmettez en déposant une demande servent à vous répondre et à suivre son traitement. Les coordonnées sont accessibles aux personnes chargées du suivi.</p>
+            </section>
+            <section id="droits" aria-labelledby="droits-title">
+              <h2 id="droits-title">Exercer vos droits</h2>
+              <p>Utilisez le formulaire pour demander l’accès à vos données, leur rectification ou leur effacement.</p>
+              <a class="legal-button" href="#demande" data-open="demande" data-request="access">Déposer une demande RGPD</a>
+            </section>
+          </article>
+          <nav class="legal-document-toc" aria-label="Sommaire du document">
+            <h3>Dans cette page</h3>
+            <ol>
+              <li><a href="#finalites">Utilisation de vos données</a></li>
+              <li><a href="#droits">Exercer vos droits</a></li>
+            </ol>
+          </nav>
+        </div>
+      </section>
+
+      <section id="document-en" data-screen="public" lang="en" hidden>
+        <div class="legal-breadcrumb"><a href="#document" data-open="document" lang="fr" hreflang="fr">← Version française</a></div>
+        <article class="legal-document">
+          <header><h1 tabindex="-1">Privacy notice</h1><p class="legal-document-meta">Version 1.3 · Published on 18 November 2026 · English</p></header>
+          <h2>How we use your data</h2>
+          <p>We use the details you provide in a request to respond and track its progress.</p>
+        </article>
+      </section>
+
+      <section id="mentions" data-screen="public" hidden>
+        <div class="legal-breadcrumb"><a href="#accueil" data-open="accueil">← Documents légaux</a></div>
+        <article class="legal-document">
+          <header><h1 tabindex="-1">Mentions légales</h1><p class="legal-document-meta">Version 1.2 · Publiée le 18 novembre 2026</p></header>
+          <h2>Éditeur</h2>
+          <p>Atelier Horizon · contact@atelier-horizon.example</p>
+        </article>
+      </section>
+
+      <section id="demande" data-screen="public" hidden>
+        <div class="legal-breadcrumb"><a href="#accueil" data-open="accueil">← Espace public</a></div>
+        <header class="legal-page-heading"><div><h1 tabindex="-1">Déposer une demande</h1><p>Vous pourrez relire votre demande avant de l’envoyer.</p></div></header>
+        <form id="preview-request-form" class="legal-form">
+          <div class="legal-panel">
+            <label class="legal-field">
+              Type de demande
+              <select name="type" id="preview-request-type">
+                <option value="access">Accès aux données</option>
+                <option value="erase">Effacement des données</option>
+                <option value="withdraw">Rétractation</option>
+                <option value="report">Signalement d’un contenu</option>
+                <option value="appeal">Réclamation après modération</option>
+              </select>
+            </label>
+            <label class="legal-field">Nom<input name="name" autocomplete="name" required></label>
+            <label class="legal-field">
+              Adresse e-mail
+              <input name="email" type="email" autocomplete="email" aria-describedby="preview-email-hint" required>
+              <small id="preview-email-hint">Cette adresse servira à vous répondre.</small>
+            </label>
+            <label class="legal-field" id="preview-reference-field" hidden>
+              <span id="preview-reference-label">Référence du contrat</span>
+              <input name="reference" id="preview-reference-input">
+            </label>
+            <label class="legal-field">Détails de votre demande<textarea name="details" rows="4" required></textarea></label>
+            <button type="submit" class="legal-button legal-button--primary">Vérifier la demande</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="verification" data-screen="public" hidden>
+        <header class="legal-page-heading"><div><h1 tabindex="-1">Vérifier votre demande</h1><p>Relisez les informations avant l’envoi.</p></div></header>
+        <div class="legal-panel legal-form">
+          <dl class="legal-definition-list" id="preview-request-summary"></dl>
+          <div class="legal-actions">
+            <button type="button" id="preview-confirm-request" class="legal-button legal-button--primary">Envoyer la demande</button>
+            <a href="#demande" data-open="demande" class="legal-button">Modifier</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="accuse" data-screen="public" hidden>
+        <header class="legal-page-heading"><div><h1 tabindex="-1">Demande reçue</h1></div></header>
+        <div class="legal-panel legal-form">
+          <p class="legal-status" data-state="success">Référence de votre demande <strong class="legal-reference">DEM-1043</strong></p>
+          <a class="legal-button" href="data:text/plain;charset=utf-8,Accuse%20de%20reception%20de%20demonstration%0AReference%20DEM-1043" download="accuse-DEM-1043.txt">Télécharger l’accusé de réception</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="legal-public-footer">
+      <div class="legal-public-inner">
+        <span>Atelier Horizon</span>
+        <a href="#mentions" data-open="mentions">Mentions légales</a>
+      </div>
+    </footer>
+  </div>
+
+  <div id="preview-consent-host"></div>
+  <template id="preview-consent-template">
+    <style>
+:host {
+  color-scheme: light;
+  color: #171717;
+  font: 1rem / 1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+dialog {
+  inline-size: min(100% - 2rem, 36rem);
+  max-block-size: calc(100vh - 2rem);
+  max-block-size: calc(100dvh - 2rem);
+  padding: clamp(1rem, 4vw, 1.75rem);
+  overflow: auto;
+  border: 1px solid #737373;
+  border-radius: 0.375rem;
+  color: #171717;
+  background: #fff;
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 14%);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 32%);
+}
+
+h2 {
+  margin-block: 0 0.5rem;
+  font-size: clamp(1.375rem, 3vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+p {
+  margin-block: 0 0.75rem;
+}
+
+.purpose {
+  padding-block: 0.5rem;
+  border-block-start: 1px solid #d6d6d6;
+}
+
+.purpose p {
+  margin-block: 0 0.5rem;
+  color: #595959;
+  font-size: 0.9375rem;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+input {
+  flex: 0 0 auto;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  accent-color: #171717;
+}
+
+a {
+  color: #171717;
+  text-underline-offset: 0.2em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-block-start: 1rem;
+}
+
+.actions button {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #737373;
+  border-radius: 0.375rem;
+  color: #171717;
+  background: #fff;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #ededed;
+}
+
+button:disabled {
+  color: #595959;
+  background: #ededed;
+  cursor: wait;
+}
+
+:is(button, a, input):focus-visible {
+  outline: 2px solid #171717;
+  outline-offset: 3px;
+}
+
+[role="status"]:empty {
+  display: none;
+}
+
+[role="status"] {
+  margin-block: 0.75rem 0;
+  padding-inline-start: 0.625rem;
+  border-inline-start: 3px solid #171717;
+  font-size: 0.9375rem;
+}
+
+.trigger {
+  position: fixed;
+  z-index: 2147483000;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  box-shadow: 0 0.125rem 0.5rem rgb(0 0 0 / 12%);
+}
+
+@media (max-width: 28rem) {
+  .actions button {
+    flex-basis: 100%;
+  }
+}
+    </style>
+    <dialog aria-labelledby="preview-consent-title">
+      <h2 id="preview-consent-title">Préférences de confidentialité</h2>
+      <p>Vous pouvez choisir les finalités des traceurs facultatifs.</p>
+      <div class="purpose">
+        <label><input type="checkbox" name="analytics"><strong>Mesure d’audience</strong></label>
+        <p>Mesurer les visites et repérer les pages qui posent difficulté.</p>
+      </div>
+      <div class="purpose">
+        <label><input type="checkbox" name="personalization"><strong>Personnalisation</strong></label>
+        <p>Mémoriser les préférences d’affichage.</p>
+      </div>
+      <a href="#document" data-policy>Consulter la politique de confidentialité</a>
+      <div class="actions">
+        <button type="button" data-choice="refuse">Tout refuser</button>
+        <button type="button" data-choice="accept">Tout accepter</button>
+        <button type="button" data-choice="custom">Enregistrer mes choix</button>
+      </div>
+    </dialog>
+  </template>
+
+  <script>
+    const admin = document.querySelector('#preview-admin');
+    const publicPage = document.querySelector('#preview-public');
+    const screens = Array.from(document.querySelectorAll('[data-screen]'));
+    const requestType = document.querySelector('#preview-request-type');
+    const referenceField = document.querySelector('#preview-reference-field');
+    const referenceInput = document.querySelector('#preview-reference-input');
+    const referenceLabel = document.querySelector('#preview-reference-label');
+
+    function showScreen(id, focus = true) {
+      const screen = document.getElementById(id);
+      if (!screen || !screen.dataset.screen) return;
+
+      const isAdmin = screen.dataset.screen === 'admin';
+      admin.hidden = !isAdmin;
+      publicPage.hidden = isAdmin;
+      screens.forEach(section => { section.hidden = section !== screen; });
+      document.querySelectorAll('nav [data-open]').forEach(link => {
+        const target = link.dataset.open;
+        const current = target === id || (target === 'documents' && id === 'edition');
+        if (current) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      if (focus) {
+        screen.querySelector('h1')?.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function syncReferenceField() {
+      const labels = {
+        withdraw: 'Référence du contrat',
+        report: 'Adresse du contenu',
+        appeal: 'Référence de la décision',
+      };
+      const label = labels[requestType.value];
+      referenceField.hidden = !label;
+      referenceInput.required = Boolean(label);
+      referenceLabel.textContent = label || '';
+    }
+
+    const editorTitle = document.querySelector('#preview-editor-title');
+    const editorVersion = document.querySelector('#preview-editor-version');
+    const editorBody = document.querySelector('#preview-editor-body');
+    const editorLanguage = document.querySelector('#preview-editor-language');
+    const editorStatus = document.querySelector('#preview-editor-status');
+    const editorBadge = document.querySelector('#preview-editor-badge');
+    const editorSave = document.querySelector('#preview-editor-save');
+    const editorPublish = document.querySelector('#preview-editor-publish');
+    const editorDocument = document.querySelector('#preview-editor-document');
+    const editorPreviewTitle = document.querySelector('#preview-editor-preview-title');
+    const editorPreviewBody = document.querySelector('#preview-editor-preview-body');
+    const sampleTexts = {
+      fr: 'Les données saisies dans un formulaire sont utilisées pour traiter votre demande.',
+      en: 'We use the details you provide in a request to respond and track its progress.',
+    };
+
+    function updateEditorPreview() {
+      editorPreviewTitle.textContent = editorTitle.value;
+      editorPreviewBody.textContent = editorBody.value;
+    }
+
+    function setEditorState(state) {
+      const labels = { published: 'Publié', draft: 'Brouillon', archived: 'Archivé' };
+      editorBadge.dataset.state = state;
+      editorBadge.textContent = labels[state];
+      editorTitle.readOnly = state !== 'draft';
+      editorVersion.readOnly = state !== 'draft';
+      editorBody.readOnly = state !== 'draft';
+      editorSave.disabled = state !== 'draft';
+      editorPublish.disabled = state !== 'draft';
+    }
+
+    function openEditor(name, version, state) {
+      editorTitle.value = name;
+      editorVersion.value = version;
+      editorLanguage.value = 'fr';
+      editorBody.value = name ? sampleTexts.fr : '';
+      editorStatus.textContent = '';
+      editorDocument.textContent = name || '';
+      setEditorState(state);
+      updateEditorPreview();
+      showScreen('edition');
+    }
+
+    document.addEventListener('click', event => {
+      const documentButton = event.target.closest('[data-document]');
+      if (documentButton) {
+        const { document: name, version } = documentButton.dataset;
+        openEditor(name, version, documentButton.closest('tr').dataset.versionState);
+        return;
+      }
+
+      const link = event.target.closest('[data-open]');
+      if (!link) return;
+      event.preventDefault();
+      if (link.dataset.request) {
+        requestType.value = link.dataset.request;
+        syncReferenceField();
+      }
+      if (link.dataset.open === 'edition') openEditor('', '', 'draft');
+      else showScreen(link.dataset.open);
+    });
+
+    const search = document.querySelector('#preview-document-query');
+    const filter = document.querySelector('#preview-document-filter');
+    const documentRows = Array.from(document.querySelectorAll('#preview-document-rows tr'));
+    const emptyDocuments = document.querySelector('#preview-documents-empty');
+
+    function filterDocuments() {
+      const query = search.value.trim().toLocaleLowerCase('fr');
+      documentRows.forEach(row => {
+        const text = row.textContent.toLocaleLowerCase('fr');
+        row.hidden = !text.includes(query) || (filter.value !== '' && row.dataset.versionState !== filter.value);
+      });
+      emptyDocuments.hidden = documentRows.some(row => !row.hidden);
+    }
+
+    search.addEventListener('input', filterDocuments);
+    filter.addEventListener('change', filterDocuments);
+    editorTitle.addEventListener('input', updateEditorPreview);
+    editorBody.addEventListener('input', updateEditorPreview);
+    editorLanguage.addEventListener('change', () => {
+      editorBody.value = sampleTexts[editorLanguage.value];
+      updateEditorPreview();
+    });
+    document.querySelector('#preview-editor-form').addEventListener('submit', event => {
+      event.preventDefault();
+      editorStatus.dataset.state = 'success';
+      editorStatus.textContent = 'Brouillon enregistré dans la maquette.';
+    });
+    editorPublish.addEventListener('click', () => {
+      if (!editorPublish.form.reportValidity()) return;
+      setEditorState('published');
+      editorStatus.dataset.state = 'success';
+      editorStatus.textContent = 'Version publiée dans la maquette.';
+    });
+
+    document.querySelector('#preview-config-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const status = document.querySelector('#preview-config-status');
+      status.dataset.state = 'success';
+      status.textContent = 'Configuration enregistrée dans la maquette.';
+    });
+    document.querySelector('#preview-proof-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const reference = new FormData(event.currentTarget).get('proof').trim();
+      const status = document.querySelector('#preview-proof-status');
+      const found = reference === 'DEMO-2458';
+      status.dataset.state = found ? 'success' : 'error';
+      status.textContent = found ? 'Preuve DEMO-2458 · Refus enregistré le 1er décembre 2026.' : 'Aucune preuve ne correspond à cette référence.';
+    });
+
+    requestType.addEventListener('change', syncReferenceField);
+    const requestForm = document.querySelector('#preview-request-form');
+    const requestSummary = document.querySelector('#preview-request-summary');
+    requestForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const values = new FormData(requestForm);
+      const fields = [
+        ['Type de demande', requestType.selectedOptions[0].textContent],
+        ['Nom', values.get('name')],
+        ['Adresse e-mail', values.get('email')],
+        ['Détails', values.get('details')],
+      ];
+      if (!referenceField.hidden) fields.splice(3, 0, [referenceLabel.textContent, values.get('reference')]);
+      requestSummary.replaceChildren();
+      fields.forEach(([label, value]) => {
+        const term = document.createElement('dt');
+        const description = document.createElement('dd');
+        term.textContent = label;
+        description.textContent = value;
+        requestSummary.append(term, description);
+      });
+      showScreen('verification');
+    });
+    document.querySelector('#preview-confirm-request').addEventListener('click', () => showScreen('accuse'));
+
+    const consentRoot = document.querySelector('#preview-consent-host').attachShadow({ mode: 'open' });
+    consentRoot.append(document.querySelector('#preview-consent-template').content.cloneNode(true));
+    const consentDialog = consentRoot.querySelector('dialog');
+    const consentStatus = document.querySelector('#preview-consent-status');
+    document.querySelector('#preview-open-consent').addEventListener('click', () => consentDialog.showModal());
+    consentRoot.addEventListener('click', event => {
+      const action = event.target.closest('[data-choice], [data-policy]');
+      if (!action) return;
+      if (action.hasAttribute('data-policy')) {
+        event.preventDefault();
+        consentDialog.close();
+        showScreen('document');
+        return;
+      }
+      const choice = action.dataset.choice;
+      if (choice !== 'custom') {
+        consentRoot.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = choice === 'accept'; });
+      }
+      consentDialog.close();
+      consentStatus.textContent = 'Préférences enregistrées dans la maquette.';
+    });
+
+    const initialScreen = window.location.hash.slice(1);
+    if (initialScreen) showScreen(initialScreen, false);
+  </script>
+</body>
+</html>
