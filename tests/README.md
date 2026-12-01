@@ -1,0 +1,17 @@
+# Vérification du module dans Docker
+
+Depuis la racine du dépôt, lance le projet Compose réservé aux tests.
+
+```powershell
+docker compose --env-file tests/docker.env.testing -p module-legal-test -f compose.yaml -f compose.test.yaml up --build --abort-on-container-exit --exit-code-from qa
+```
+
+Le service de test appelle Symfony sur `http://app`. Le site HTML fictif du test navigateur répond sur `http://qa:4173` pendant la suite. Compose monte les données PostgreSQL du projet de test en mémoire, et aucun port de ce projet n’est publié sur la machine. Les valeurs d’environnement fournies sont réservées à ces conteneurs. Les rapports se trouvent dans `tests/results/html/index.html`. Les échecs conservent les traces dans `tests/results/test-results`.
+
+La suite backend vérifie par HTTP la session, le CSRF, la diffusion des documents, les preuves, les choix de consentement, le connecteur, les demandes RGPD, la marketplace et le catalogue des obligations. Chromium vérifie la publication depuis l’administration React, le parcours Twig avec JavaScript désactivé et l’effet des choix de consentement sur les scripts d’un site indépendant.
+
+Pour exécuter une seule partie, démarre le même projet isolé puis lance le conteneur Playwright avec `npm run test:back` ou `npm run test:front`.
+
+```powershell
+docker compose --env-file tests/docker.env.testing -p module-legal-test -f compose.yaml -f compose.test.yaml run --build --rm qa npm run test:front
+```
