@@ -1,0 +1,164 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import {
+  adminHeaders, adminPassword, appOrigin, configure, consentCategories, consumerProfile, httpStatus, identifier, siteOrigin,
+} from '../support.mjs';
+
+test('le back-office React crée et publie un document lisible sans JavaScript', async ({ browser, page }) => {
+  await page.goto('/admin');
+  await expect(page).toHaveURL(/\/admin\/login/);
+  await page.getByLabel('Mot de passe administrateur', { exact: true }).fill(adminPassword());
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/?$/);
+  await page.getByRole('button', { name: 'Documents', exact: true })
+    .or(page.getByRole('link', { name: 'Documents', exact: true })).click();
+
+  const notice = page.locator('article').filter({
+    has: page.getByRole('heading', { name: 'Mentions légales', exact: true }),
+  });
+  await notice.getByRole('button', { name: 'Créer un brouillon', exact: true }).click();
+
+  const title = identifier('Mentions fictives');
+  const version = '1.' + Date.now();
+  const documentEditor = page.locator('form').filter({
+    has: page.getByLabel('Numéro de version', { exact: true }),
+  });
+  await documentEditor.getByLabel('Numéro de version', { exact: true }).fill(version);
+  const titles = documentEditor.getByLabel('Titre', { exact: true });
+  await titles.first().fill(title);
+  for (const sectionTitle of (await titles.all()).slice(1)) await sectionTitle.fill('Site fictif');
+  await documentEditor.getByLabel('Introduction', { exact: true }).fill('Informations de démonstration.');
+  await documentEditor.getByLabel('Texte (Markdown)', { exact: true }).first().fill('Contenu fictif publié via le back-office.');
+  await documentEditor.getByRole('button', { name: 'Enregistrer le brouillon', exact: true }).click();
+
+  await expect.poll(async () => {
+    const response = await page.request.get('/v1/admin/state');
+    const { documents } = await response.json();
+    return documents.find(document => document.key === 'notice')?.versions.find(entry => entry.version === version)?.status;
+  }).toBe('draft');
+
+  const visitor = await browser.newContext({ javaScriptEnabled: false, baseURL: appOrigin });
+  try {
+    const draftResponse = await visitor.request.get('/pages/notice');
+    if (draftResponse.ok()) expect(await draftResponse.text()).not.toContain(title);
+    else await httpStatus(draftResponse, 404);
+
+    page.once('dialog', dialog => dialog.accept());
+    await documentEditor.getByRole('button', { name: 'Publier la version', exact: true }).click();
+    await expect.poll(async () => {
+      const current = await visitor.request.get('/v1/legal/documents/notice');
+      return current.ok() ? (await current.json()).version : null;
+    }).toBe(version);
+
+    const rendered = await visitor.newPage();
+    await rendered.goto('/pages/notice');
+    await expect(rendered.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await expect(rendered.getByText('Contenu fictif publié via le back-office.', { exact: true })).toBeVisible();
+  } finally {
+    await visitor.close();
+  }
+});
+
+test('le parcours Twig permet de confirmer et télécharger une rétractation sans JavaScript', async ({ browser, request }) => {
+  const admin = await adminHeaders(request);
+  await configure(request, admin, { profile: consumerProfile });
+  const stateBefore = await httpStatus(await request.get('/v1/admin/state'), 200);
+  const known = new Set((await stateBefore.json()).requests.map(entry => entry.id));
+  const reference = identifier('contrat-fictif');
+
+  const visitor = await browser.newContext({ javaScriptEnabled: false, baseURL: appOrigin, acceptDownloads: true });
+  try {
+    const page = await visitor.newPage();
+    await page.goto('/rights?type=withdraw');
+    await expect(page.locator('[name="type"]')).toHaveValue('withdraw');
+    await page.locator('[name="name"]').fill('Cliente fictive');
+    await page.locator('[name="email"]').fill('client@example.test');
+    await page.locator('[name="reference"]').fill(reference);
+    await page.locator('[name="details"]').fill('Exercice fictif du droit de rétractation.');
+    await page.getByRole('button', { name: 'Renoncer au contrat ici', exact: true }).click();
+    await expect(page.getByText(reference, { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'Confirmer la rétractation', exact: true }).click();
+
+    const receiptLink = page.getByRole('link', { name: 'Télécharger l’accusé de réception', exact: true });
+    await expect(receiptLink).toBeVisible();
+    const [download] = await Promise.all([page.waitForEvent('download'), receiptLink.click()]);
+    expect(await download.failure()).toBeNull();
+    expect(await readFile(await download.path(), 'utf8')).toContain(reference);
+
+    const stateAfter = await httpStatus(await request.get('/v1/admin/state'), 200);
+    const withdrawn = (await stateAfter.json()).requests.find(entry => entry.type === 'withdraw' && !known.has(entry.id));
+    expect(withdrawn).toBeTruthy();
+    const filed = await httpStatus(await request.get('/v1/admin/requests/' + withdrawn.id), 200);
+    expect((await filed.json()).body).toMatchObject({ reference, email: 'client@example.test' });
+    await httpStatus(await request.post('/v1/admin/requests/' + withdrawn.id, {
+      headers: admin,
+      data: { action: 'manual_ack', note: 'Accusé fictif téléchargé pendant le test.' },
+    }), 200);
+  } finally {
+    await visitor.close();
+  }
+});
+
+test('le bandeau bloque les scripts jusqu’au choix, active seulement la finalité choisie et applique le retrait', async ({ page, request }) => {
+  const admin = await adminHeaders(request);
+  await configure(request, admin, { categories: consentCategories });
+
+  const trackerRequests = [];
+  page.on('request', browserRequest => {
+    const url = new URL(browserRequest.url());
+    if (url.origin === siteOrigin && url.pathname.startsWith('/assets/')) trackerRequests.push(url.pathname);
+  });
+
+  const dialog = page.getByRole('dialog', { name: 'Préférences de confidentialité' });
+  const preferences = page.getByRole('button', { name: 'Préférences cookies', exact: true });
+  const measurement = page.locator('#measurement');
+  const marketing = page.locator('#marketing');
+
+  async function save(button, choices) {
+    const response = page.waitForResponse(item =>
+      item.url() === appOrigin + '/v1/consents' && item.request().method() === 'POST');
+    await dialog.getByRole('button', { name: button, exact: true }).click();
+    const stored = await response;
+    expect(stored.status()).toBe(201);
+    const receipt = await stored.json();
+    expect(receipt.choices).toEqual(choices);
+    await expect(dialog).toBeHidden();
+    return receipt;
+  }
+
+  await page.goto(siteOrigin);
+  await expect(dialog).toBeVisible();
+  await expect(measurement).toHaveText('Mesure inactive');
+  await expect(marketing).toHaveText('Marketing inactif');
+  expect(trackerRequests).toEqual([]);
+  await save('Tout refuser', { measurement: false, marketing: false });
+
+  await page.reload();
+  await expect(preferences).toBeVisible();
+  expect(await page.evaluate(() => window.LegalModule.ready)).toBe(true);
+  await expect(dialog).toBeHidden();
+  expect(trackerRequests).toEqual([]);
+
+  await preferences.click();
+  await dialog.getByRole('checkbox', { name: 'Mesure d’audience' }).check();
+  const accepted = await save('Enregistrer mes choix', { measurement: true, marketing: false });
+  await expect(measurement).toHaveText('Mesure active');
+  await expect(marketing).toHaveText('Marketing inactif');
+  expect(trackerRequests).toEqual(['/assets/measurement.js']);
+
+  await preferences.click();
+  const refused = await save('Tout refuser', { measurement: false, marketing: false });
+  await expect(measurement).toHaveText('Mesure inactive');
+  await expect(preferences).toBeVisible();
+  expect(await page.evaluate(() => window.LegalModule.ready)).toBe(true);
+  expect(trackerRequests).toEqual(['/assets/measurement.js']);
+
+  const discarded = await httpStatus(await request.post('/v1/consents/restore', {
+    headers: { Origin: siteOrigin }, data: { id: accepted.id },
+  }), 200);
+  expect((await discarded.json()).receipt).toBeNull();
+  const proof = await httpStatus(await request.get('/v1/admin/proofs', {
+    params: { kind: 'consent', id: refused.id },
+  }), 200);
+  expect((await proof.json()).body.choices).toEqual({ measurement: false, marketing: false });
+});
