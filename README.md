@@ -18,12 +18,17 @@ Depuis le dossier du module, copie `.env.example` vers `.env.local` et renseigne
 | `LEGAL_SITE_ORIGIN` | Origine du site qui intègre le script |
 | `LEGAL_ALLOWED_ORIGINS` | Autres origines autorisées, séparées par une virgule |
 | `LEGAL_PORT` | Port local publié, `18807` par défaut |
+| `LEGAL_TRUSTED_PROXIES` | Adresses IP ou réseaux CIDR des reverse proxies de confiance. Laisse vide pour une connexion directe. |
 
 ```sh
 docker compose --env-file .env.local up --build -d --wait
 ```
 
-Ouvre [le back-office](http://localhost:18807/admin) pour configurer ton site et publier ses documents. Le service d’application applique les migrations à son démarrage. La base utilise le volume Docker `legal-db`. Une installation publique se place derrière un reverse proxy HTTPS, avec `LEGAL_PUBLIC_ORIGIN` réglée sur son URL publique.
+Ouvre [le back-office](http://localhost:18807/admin) pour configurer ton site et publier ses documents. Le service d’application applique les migrations à son démarrage. La base utilise le volume Docker `legal-db`.
+
+Sur un hôte qui héberge plusieurs sites, donne à chaque installation son fichier d’environnement, son port et son nom de projet Compose via `-p`.
+
+Pour une installation publique, configure un nom de domaine dédié et place le service derrière un reverse proxy HTTPS. Règle `LEGAL_PUBLIC_ORIGIN` sur cette origine et renseigne `LEGAL_TRUSTED_PROXIES` avec les adresses du proxy telles qu’elles sont vues par le conteneur. Le proxy doit fixer les en-têtes `X-Forwarded-For`, `X-Forwarded-Proto` et `X-Forwarded-Port` à partir de la connexion entrante. [Configuration Symfony des reverse proxies](https://symfony.com/doc/7.4/deployment/proxies.html)
 
 ## Intégration dans un site
 
@@ -56,9 +61,9 @@ Le frontend Proskage raccordé au module utilise `VITE_LEGAL_MODULE_URL` avec so
 
 ## Catalogue et responsabilités
 
-Le [catalogue](config/legal-rules.json) couvre les règles françaises et le socle commun de l’Union européenne selon le profil déclaré. Il comprend les échéances 2027 de l’AI Act, du Data Act, du Cyber Resilience Act et de la facturation électronique, ainsi que le passeport numérique de certaines batteries. Les fiches renvoient à leur source officielle. L’exploitant qualifie son activité, prépare les textes et traite les décisions.
+Le [catalogue](config/legal-rules.json) propose une première couverture des règles françaises et communes à l’Union européenne selon le profil déclaré. Chaque fiche précise le champ d’application, l’action, son responsable et la source officielle. Le calendrier 2027 comprend notamment l’AI Act, le Data Act, le Cyber Resilience Act, la facturation électronique et des obligations propres à certains produits. De nouvelles règles nationales ou sectorielles peuvent être ajoutées au catalogue avec leurs critères et leurs sources. L’exploitant qualifie son activité, prépare les textes et traite les décisions.
 
-Le module recueille les demandes et conserve leurs preuves. Un connecteur authentifié relie les demandes au système qui réalise l’action, par exemple l’export de données ou le traitement d’une rétractation. La marketplace consulte l’état de vérification des vendeurs et applique ses décisions dans son parcours.
+Le module recueille les demandes et conserve leurs preuves. Un connecteur authentifié relie les demandes au système qui réalise l’action, par exemple l’export des données personnelles. Le module prépare les accusés de rétractation et place leur envoi sur support durable dans la file du connecteur. La marketplace consulte l’état de vérification des vendeurs et applique ses décisions dans son parcours. La facturation et les déclarations sectorielles s’effectuent dans les systèmes métier de l’exploitant.
 
 ## Développement et tests
 

@@ -5,7 +5,7 @@ Le service juridique est un projet autonome. L’instance Docker utilise Symfony
 ## Conventions de réalisation
 
 - Le conteneur HTTP s’appelle `app` et écoute sur le port interne `80`. Le port local de développement est `18807`. Les instances de tests utilisent leur propre projet Compose et leur propre volume.
-- Le service fonctionne avec les paramètres `APP_ENV`, `APP_SECRET`, `DATABASE_URL`, `LEGAL_PUBLIC_ORIGIN`, `LEGAL_SITE_ORIGIN`, `LEGAL_ALLOWED_ORIGINS`, `LEGAL_ADMIN_PASSWORD` et `LEGAL_CONNECTOR_TOKEN`. Pour les tests, l’origine HTTP interne est `http://app`.
+- Le service fonctionne avec les paramètres `APP_ENV`, `APP_SECRET`, `DATABASE_URL`, `LEGAL_PUBLIC_ORIGIN`, `LEGAL_SITE_ORIGIN`, `LEGAL_ALLOWED_ORIGINS`, `LEGAL_ADMIN_PASSWORD` et `LEGAL_CONNECTOR_TOKEN`. `LEGAL_TRUSTED_PROXIES` contient les adresses des reverse proxies de confiance si nécessaire. Le réseau de test fournit les alias `http://legal-module.test` pour le service et `http://site-legal.test:4173` pour le site fictif.
 - Le code utilise le module Node du dépôt parent comme référence fonctionnelle et le module Laravel historique comme source de reprise documentaire. Le format d’export existant est `proskage-legal-v1`.
 - Les noms de sélecteurs de formulaires et les réponses HTTP s’appuient sur les parcours ci-dessous. Les applications clientes et le test navigateur utilisent ces points d’entrée.
 
@@ -17,7 +17,7 @@ Le service juridique est un projet autonome. L’instance Docker utilise Symfony
 | `GET /` | Index Twig, liens directs vers les documents et demandes actives. |
 | `GET /pages/{key}?lang=fr` | Document publié en HTML, avec langue et version. Une version en brouillon ou masquée renvoie 404. |
 | `GET /rights?type=withdraw` | Formulaire HTML utilisable avec JavaScript désactivé. Les autres types incluent `access`, `erase`, `report` et `appeal` selon le profil. |
-| `POST /rights` | Vérification puis confirmation du dépôt avec protection CSRF. Les champs sont `type`, `name`, `email`, `details` et `reference` lorsque pertinent. La confirmation affiche la référence et un accusé téléchargeable, sans dépendance JavaScript. |
+| `POST /rights` | Vérification puis confirmation du dépôt avec protection CSRF. Les champs sont `type`, `name`, `email`, `details` et `reference` lorsque pertinent. La confirmation donne accès à un accusé téléchargeable avec la même session, sans dépendance JavaScript. Pour une rétractation, l’accusé reprend la déclaration et son horodatage UTC. |
 | `GET /embed.js` | Script interopérable avec les sites HTML. Choix par finalité, refus, accord et retrait. |
 | `GET /v1/site` | JSON `name`, `documents`, `requestTypes` et `consent`, compatible avec le script existant. |
 | `GET /v1/legal/settings` | Mentions structurées compatibles avec le frontend Proskage. |

@@ -11,14 +11,20 @@
     "hosting": "Service d’hébergement au sens du DSA",
     "platform": "Plateforme en ligne au sens du DSA",
     "marketplace": "Marketplace permettant aux consommateurs de contracter avec des professionnels",
+    "consumerMarketplace": "Place de marché en ligne proposée aux consommateurs",
     "dsaExempt": "Exemption de taille du DSA applicable aux articles 19 et 29",
+    "dac7Operator": "Opérateur de plateforme soumis à la déclaration DAC7",
     "consumerProducts": "Offres en ligne de produits relevant du règlement sur la sécurité générale des produits",
+    "euGoodsSeller": "Vendeur en ligne de marchandises ciblant des utilisateurs finaux dans l’Union européenne",
+    "eudrSmallOperator": "Opérateur micro ou petit relevant de l’échéance EUDR du 30 juin 2027",
     "batteryPassport": "Mise sur le marché ou en service de batteries relevant du passeport numérique",
     "commercialSoftware": "Produit comportant des éléments numériques dans le périmètre du CRA",
     "aiTransparency": "Fournisseur ou déployeur d’un système d’IA avec obligation de transparence selon l’article 50",
     "highRiskAi": "Système d’IA à haut risque relevant de l’annexe III",
     "existingGpai": "Fournisseur d’un modèle d’IA à usage général mis sur le marché avant le 2 août 2025",
     "cloudProvider": "Fournisseur de services de traitement de données au sens du Data Act",
+    "legacyDataContracts": "Contrats de données entre entreprises conclus le 12 septembre 2025 ou avant et encore visés par le chapitre IV du Data Act",
+    "frenchVatInvoicing": "Entreprise relevant de la réception des factures électroniques en France",
     "frenchSmeTax": "PME ou microentreprise dans le périmètre français de la facturation électronique"
   },
   "rules": [
@@ -108,6 +114,36 @@
       "effective": null
     },
     {
+      "id": "eu-consumer-sales",
+      "title": "Information et commande des consommateurs en ligne",
+      "scope": "UE",
+      "when": { "consumerSales": true },
+      "owner": "module et site",
+      "action": "Présenter les informations prévues à l’article 6 et adapter le parcours de commande à l’article 8 de la directive relative aux droits des consommateurs et à sa transposition locale.",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:02011L0083-20260927",
+      "effective": null
+    },
+    {
+      "id": "eu-marketplace-disclosures",
+      "title": "Information précontractuelle sur une place de marché",
+      "scope": "UE",
+      "when": { "consumerMarketplace": true },
+      "owner": "site",
+      "action": "Présenter les paramètres principaux du classement, le statut déclaré du vendeur et la répartition des obligations selon l’article 6 bis de la directive relative aux droits des consommateurs.",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:02011L0083-20260927",
+      "effective": null
+    },
+    {
+      "id": "eu-dac7",
+      "title": "Déclaration annuelle des opérateurs de plateforme",
+      "scope": "UE",
+      "when": { "dac7Operator": true },
+      "owner": "exploitant",
+      "action": "Identifier les vendeurs et opérations déclarables, appliquer la diligence requise, transmettre les données et informer les vendeurs concernés au plus tard le 31 janvier suivant l’année déclarée.",
+      "source": "https://eur-lex.europa.eu/eli/dir/2021/514/oj/fra",
+      "effective": null
+    },
+    {
       "id": "fr-sales",
       "title": "CGV, information précontractuelle et médiation",
       "scope": "FR",
@@ -121,6 +157,16 @@
       "effective": null
     },
     {
+      "id": "eu-withdrawal",
+      "title": "Fonction de rétractation pour les contrats conclus en ligne",
+      "scope": "UE",
+      "when": { "consumerSales": true, "withdrawal": true },
+      "owner": "module et site",
+      "action": "Prévoir un accès facile à la fonction de rétractation pendant le délai applicable et transmettre un accusé sur support durable conformément à l’article 11 bis et à sa transposition locale.",
+      "source": "https://eur-lex.europa.eu/eli/dir/2023/2673/oj/fra",
+      "effective": "2026-06-19"
+    },
+    {
       "id": "fr-withdrawal",
       "title": "Fonctionnalité de rétractation en ligne",
       "scope": "FR",
@@ -130,8 +176,8 @@
         "withdrawal": true
       },
       "owner": "module et site",
-      "action": "Relier la fonctionnalité au contrat et communiquer sans délai un accusé sur support durable.",
-      "source": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053310520",
+      "action": "Relier la fonctionnalité au contrat. Envoyer un accusé sur support durable avec la déclaration et ses date et heure d’envoi, conformément à l’article D221-5.",
+      "source": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053303365",
       "effective": "2026-06-19"
     },
     {
@@ -259,6 +305,16 @@
       "effective": "2026-08-02"
     },
     {
+      "id": "fr-invoicing-reception",
+      "title": "Réception de factures électroniques",
+      "scope": "FR",
+      "when": { "france": true, "frenchVatInvoicing": true },
+      "owner": "site",
+      "action": "Pouvoir recevoir les factures électroniques des fournisseurs concernés par l’intermédiaire d’une plateforme agréée.",
+      "source": "https://www.impots.gouv.fr/professionnel/questions/partir-de-quand-suis-je-concerne-par-la-reforme-de-la-facturation",
+      "effective": "2026-09-01"
+    },
+    {
       "id": "eu-cloud-switching",
       "title": "Suppression des frais de changement de fournisseur",
       "scope": "UE",
@@ -281,6 +337,16 @@
       "action": "Vérifier l’article 77 pour les batteries de moyens de transport légers, les batteries industrielles de plus de 2 kWh et celles de véhicules électriques.",
       "source": "https://eur-lex.europa.eu/eli/reg/2023/1542/2026-08-13/fra",
       "effective": "2027-02-18"
+    },
+    {
+      "id": "eu-eudr-small-operators",
+      "title": "Diligence relative à la déforestation pour les micro et petits opérateurs concernés",
+      "scope": "UE",
+      "when": { "eudrSmallOperator": true },
+      "owner": "exploitant",
+      "action": "Vérifier les produits de l’annexe I, les règles transitoires pour le bois et le rôle de l’entreprise. Organiser la traçabilité et les déclarations requises avant la mise sur le marché ou l’exportation.",
+      "source": "https://environment.ec.europa.eu/topics/forests/eu-deforestation-regulation-eudr_en",
+      "effective": "2027-06-30"
     },
     {
       "id": "eu-ai-existing-models",
@@ -308,6 +374,16 @@
       "effective": "2027-09-01"
     },
     {
+      "id": "eu-data-contracts-transition",
+      "title": "Clauses relatives aux données dans certains contrats antérieurs",
+      "scope": "UE",
+      "when": { "legacyDataContracts": true },
+      "owner": "exploitant",
+      "action": "Appliquer le chapitre IV aux contrats entre entreprises conclus au plus tard le 12 septembre 2025, lorsqu’ils sont à durée indéterminée ou expirent au moins dix ans après le 11 janvier 2024.",
+      "source": "https://eur-lex.europa.eu/eli/reg/2023/2854/oj?locale=fr",
+      "effective": "2027-09-12"
+    },
+    {
       "id": "eu-ai-high-risk",
       "title": "Obligations relatives aux systèmes d’IA à haut risque de l’annexe III",
       "scope": "UE",
@@ -330,6 +406,16 @@
       "action": "Examiner la mise sur le marché, la conformité du produit et la gestion des vulnérabilités. Les obligations de notification suivent un calendrier distinct.",
       "source": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/fra",
       "effective": "2027-12-11"
+    },
+    {
+      "id": "eu-forced-labour-products",
+      "title": "Interdiction des produits issus du travail forcé",
+      "scope": "UE",
+      "when": { "euGoodsSeller": true },
+      "owner": "exploitant",
+      "action": "Identifier les risques dans la chaîne d’approvisionnement des produits proposés aux utilisateurs finaux de l’Union et préparer l’exécution des décisions de retrait applicables aux offres en ligne.",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/ALL/?uri=CELEX:32024R3015",
+      "effective": "2027-12-14"
     }
   ]
 }
