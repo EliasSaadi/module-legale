@@ -13,5 +13,5 @@ qa:
   artifacts:
     when: always
     paths:
-      - tests/results/
+      - tests/results-ci/module-legal-ci-gl-${CI_PROJECT_ID}-${CI_JOB_ID}/
     expire_in: 14 days

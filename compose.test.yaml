@@ -33,7 +33,9 @@ services:
       LEGAL_ADMIN_PASSWORD: ${LEGAL_ADMIN_PASSWORD:?Mot de passe fictif requis}
       LEGAL_CONNECTOR_TOKEN: ${LEGAL_CONNECTOR_TOKEN:?Jeton fictif requis}
     volumes:
-      - ./tests/results:/reports
+      - type: bind
+        source: "${LEGAL_TEST_REPORT_DIR:-./tests/results}"
+        target: /reports
     networks:
       default:
         aliases: [site-legal.test]

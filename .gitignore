@@ -8,6 +8,7 @@
 /public/build/
 /tests/node_modules/
 /tests/results/
+/tests/results-ci/
 /tests/playwright-report/
 *.sqlite
 *.sqlite-shm

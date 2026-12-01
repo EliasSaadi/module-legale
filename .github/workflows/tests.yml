@@ -29,6 +29,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: module-legal-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
-          path: tests/results/
+          path: tests/results-ci/module-legal-ci-gh-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}/
           if-no-files-found: warn
           retention-days: 14
