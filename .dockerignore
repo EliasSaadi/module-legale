@@ -1,12 +1,8 @@
 .git
 .worktrees
-.env
-.env.local
-.env.*.local
-.env.local.php
-.env.example
+**/.env*
 vendor
-node_modules
+**/node_modules
 var
 public/build
 tests
