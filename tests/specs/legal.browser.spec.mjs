@@ -68,7 +68,7 @@ test('le back-office React crée et publie un document lisible sans JavaScript',
   }
 });
 
-test('le parcours Twig permet de confirmer et télécharger une rétractation sans JavaScript', async ({ browser, request }) => {
+test('le parcours Twig permet de modifier une rétractation puis de télécharger son reçu sans JavaScript', async ({ browser, request }) => {
   const admin = await adminHeaders(request);
   await configure(request, admin, { profile: consumerProfile });
   const stateBefore = await httpStatus(await request.get('/v1/admin/state'), 200);
@@ -85,9 +85,24 @@ test('le parcours Twig permet de confirmer et télécharger une rétractation sa
     await page.locator('[name="name"]').fill(name);
     await page.locator('[name="email"]').fill('client@example.test');
     await page.locator('[name="reference"]').fill(reference);
-    await page.locator('[name="details"]').fill(details);
+    const initialDetails = 'Précisions avant relecture.';
+    await page.locator('[name="details"]').fill(initialDetails);
     await page.getByRole('button', { name: 'Renoncer au contrat ici', exact: true }).click();
     await expect(page.getByText(reference, { exact: false })).toBeVisible();
+    const [editResponse] = await Promise.all([
+      page.waitForResponse(response => response.request().isNavigationRequest() && new URL(response.url()).pathname === '/rights'),
+      page.getByRole('button', { name: 'Modifier', exact: true }).click(),
+    ]);
+    expect(editResponse.request().method()).toBe('POST');
+    expect(editResponse.status()).toBe(200);
+    await expect(page.locator('[name="type"]')).toHaveValue('withdraw');
+    await expect(page.locator('[name="name"]')).toHaveValue(name);
+    await expect(page.locator('[name="email"]')).toHaveValue('client@example.test');
+    await expect(page.locator('[name="reference"]')).toHaveValue(reference);
+    await expect(page.locator('[name="details"]')).toHaveValue(initialDetails);
+    await page.locator('[name="details"]').fill(details);
+    await page.getByRole('button', { name: 'Renoncer au contrat ici', exact: true }).click();
+    await expect(page.getByText(details, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Confirmer la rétractation', exact: true }).click();
 
     const receiptLink = page.getByRole('link', { name: 'Télécharger l’accusé de réception', exact: true });
@@ -100,8 +115,9 @@ test('le parcours Twig permet de confirmer et télécharger une rétractation sa
     expect(receipt).toContain(details);
 
     const stateAfter = await httpStatus(await request.get('/v1/admin/state'), 200);
-    const withdrawn = (await stateAfter.json()).requests.find(entry => entry.type === 'withdraw' && !known.has(entry.id));
-    expect(withdrawn).toBeTruthy();
+    const newWithdrawals = (await stateAfter.json()).requests.filter(entry => entry.type === 'withdraw' && !known.has(entry.id));
+    expect(newWithdrawals).toHaveLength(1);
+    const [withdrawn] = newWithdrawals;
     const filed = await httpStatus(await request.get('/v1/admin/requests/' + withdrawn.id), 200);
     const { body, received_at: receivedAt } = await filed.json();
     expect(body).toMatchObject({ name, reference, details, email: 'client@example.test' });

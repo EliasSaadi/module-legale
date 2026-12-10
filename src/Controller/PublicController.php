@@ -119,8 +119,8 @@ final class PublicController extends AbstractController
                 throw new Problem('Jeton de formulaire invalide.', 403);
             }
             $step = $request->request->getString('step', 'review');
-            if ($step === 'confirm') {
-                return $this->confirmRequest($request, $lang, $types);
+            if (in_array($step, ['edit', 'confirm'], true)) {
+                return $this->handleReviewedRequest($request, $lang, $types, $step);
             }
             $form = $this->readForm($request);
             try {
@@ -289,7 +289,7 @@ final class PublicController extends AbstractController
         return $form;
     }
 
-    private function confirmRequest(Request $request, string $lang, array $types): Response
+    private function handleReviewedRequest(Request $request, string $lang, array $types, string $step): Response
     {
         $id = Input::id($request->request->getString('pending'));
         $session = $request->getSession();
@@ -302,6 +302,12 @@ final class PublicController extends AbstractController
             }
 
             return $this->renderRights($lang, $types, ['type' => 'access'], 'La vérification a expiré. Dépose la demande de nouveau.', 409);
+        }
+        if ($step === 'edit') {
+            unset($pending[$id]);
+            $session->set('legal_pending', $pending);
+
+            return $this->renderRights($lang, $types, $data);
         }
         try {
             $this->limit($request, $this->requestLimiter);
