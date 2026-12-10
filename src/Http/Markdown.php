@@ -9,6 +9,7 @@ use League\CommonMark\Environment\Environment;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
+use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\MarkdownConverter;
 
 final class Markdown
@@ -24,6 +25,7 @@ final class Markdown
             'max_delimiters_per_line' => 1000,
         ]);
         $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new TableExtension());
         $environment->addEventListener(DocumentParsedEvent::class, static function (DocumentParsedEvent $event) use ($origins): void {
             $walker = $event->getDocument()->walker();
             while ($step = $walker->next()) {

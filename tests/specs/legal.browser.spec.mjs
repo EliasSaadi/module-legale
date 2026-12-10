@@ -28,7 +28,13 @@ test('le back-office React crée et publie un document lisible sans JavaScript',
   await titles.first().fill(title);
   for (const sectionTitle of (await titles.all()).slice(1)) await sectionTitle.fill('Site fictif');
   await documentEditor.getByLabel('Introduction', { exact: true }).fill('Informations de démonstration.');
-  await documentEditor.getByLabel('Texte (Markdown)', { exact: true }).first().fill('Contenu fictif publié via le back-office.');
+  await documentEditor.getByLabel('Texte (Markdown)', { exact: true }).first().fill([
+    'Contenu fictif publié via le back-office.',
+    '',
+    '| Service | Tarif |',
+    '| --- | --- |',
+    '| Livraison | **Gratuite** |',
+  ].join('\n'));
   await documentEditor.getByRole('button', { name: 'Enregistrer le brouillon', exact: true }).click();
 
   await expect.poll(async () => {
@@ -54,6 +60,9 @@ test('le back-office React crée et publie un document lisible sans JavaScript',
     await rendered.goto('/pages/notice');
     await expect(rendered.getByRole('heading', { name: title, exact: true })).toBeVisible();
     await expect(rendered.getByText('Contenu fictif publié via le back-office.', { exact: true })).toBeVisible();
+    const table = rendered.locator('article.legal-document').getByRole('table');
+    await expect(table.getByRole('columnheader')).toHaveText(['Service', 'Tarif']);
+    await expect(table.getByRole('cell')).toHaveText(['Livraison', 'Gratuite']);
   } finally {
     await visitor.close();
   }
