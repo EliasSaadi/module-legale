@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, enc, type DocumentSummary, type Run, type VersionData, type VersionSummary } from './admin-api';
 
 interface Edit {
@@ -30,12 +30,40 @@ function nextVersion(document: DocumentSummary): string {
   return [...base, String(number)].join('.');
 }
 
+function DocumentPreview({ documentKey, language, value }: { documentKey: string; language: string; value: VersionData }) {
+  const [result, setResult] = useState<{ html: string } | { error: string } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const url = 'documents/' + enc(documentKey) + '/preview?lang=' + enc(language);
+    setResult(null);
+    void api<{ html: string }>(url, 'POST', value, controller.signal).then(preview => {
+      if (!controller.signal.aborted) setResult(preview);
+    }).catch(error => {
+      if (!controller.signal.aborted) {
+        setResult({ error: error instanceof Error ? error.message : 'L’aperçu est indisponible.' });
+      }
+    });
+    return () => controller.abort();
+  }, [documentKey, language, value]);
+
+  return <section className="legal-document-preview" aria-labelledby="legal-document-preview-heading">
+    <h3 id="legal-document-preview-heading">Aperçu public</h3>
+    <div className="legal-panel" aria-busy={result === null}>
+      {result === null ? <p role="status">Chargement de l’aperçu…</p>
+        : 'error' in result ? <p role="alert">{result.error}</p>
+        : <div dangerouslySetInnerHTML={{ __html: result.html }} />}
+    </div>
+  </section>;
+}
+
 export function DocumentsPanel({ documents, locale, run, refresh, busy }: {
   documents: DocumentSummary[]; locale: string; run: Run; refresh: () => Promise<void>; busy: boolean;
 }) {
   const [editor, setEditor] = useState<Edit | null>(null);
   const [language, setLanguage] = useState(locale);
   const [extraLocale, setExtraLocale] = useState('');
+  const [previewVisible, setPreviewVisible] = useState(false);
 
   async function open(document: DocumentSummary, id?: string) {
     const source = id ?? document.published_id;
@@ -51,6 +79,7 @@ export function DocumentsPanel({ documents, locale, run, refresh, busy }: {
     if (!id) value.version = nextVersion(document);
     setLanguage(locale);
     setExtraLocale('');
+    setPreviewVisible(false);
     setEditor({ document, id, status: id && row ? row.status : 'draft', value });
   }
 
@@ -129,7 +158,7 @@ export function DocumentsPanel({ documents, locale, run, refresh, busy }: {
               {languages.map(entry => <option key={entry} value={entry}>{entry}</option>)}
             </select>
           </label>
-          {editor.status === 'draft' && <>
+          {!previewVisible && editor.status === 'draft' && <>
             <label className="legal-field">Nouvelle langue
               <input value={extraLocale} onChange={event => setExtraLocale(event.target.value)} placeholder="en" />
             </label>
@@ -141,7 +170,13 @@ export function DocumentsPanel({ documents, locale, run, refresh, busy }: {
               }}>Ajouter la langue</button>
           </>}
         </div>
-        <fieldset disabled={busy || editor.status !== 'draft'}>
+        <div className="legal-editor-views" role="group" aria-label="Vue de l’éditeur">
+          <button type="button" className={'legal-button' + (!previewVisible ? ' legal-button--primary' : '')}
+            aria-pressed={!previewVisible} onClick={() => setPreviewVisible(false)}>Source</button>
+          <button type="button" className={'legal-button' + (previewVisible ? ' legal-button--primary' : '')}
+            aria-pressed={previewVisible} onClick={() => setPreviewVisible(true)}>Aperçu</button>
+        </div>
+        <fieldset hidden={previewVisible} disabled={busy || editor.status !== 'draft' || previewVisible}>
           <legend>Version et contenu</legend>
           <label className="legal-field">Numéro de version
             <input value={editor.value.version} onChange={event => edit(value => { value.version = event.target.value; })} required maxLength={32} />
@@ -202,6 +237,7 @@ export function DocumentsPanel({ documents, locale, run, refresh, busy }: {
             value.sections.push(newSection('section-' + number, language));
           })}>Ajouter une section</button>
         </fieldset>
+        {previewVisible && <DocumentPreview documentKey={editor.document.key} language={language} value={editor.value} />}
         <div className="legal-actions">
           {editor.status === 'draft' && <>
             <button type="submit" className="legal-button" disabled={busy}>Enregistrer le brouillon</button>

@@ -543,6 +543,20 @@ summary {
   max-inline-size: 44rem;
 }
 
+.legal-editor-views {
+  display: flex;
+  gap: 0.625rem;
+  margin-block-end: 1rem;
+}
+
+.legal-document-preview {
+  margin-block-end: 1rem;
+}
+
+.legal-document-preview > h3 {
+  margin-block-end: 0.75rem;
+}
+
 .legal-form :is(.legal-panel, fieldset) + :is(.legal-panel, fieldset) {
   margin-block-start: 1rem;
 }
@@ -780,6 +794,10 @@ table.legal-table {
 }
 
 @media (max-width: 30rem) {
+  .legal-editor-views > button {
+    flex: 1;
+  }
+
   .legal-actions > :is(.legal-button, button) {
     flex: 1 1 100%;
   }

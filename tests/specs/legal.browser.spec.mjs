@@ -20,21 +20,53 @@ test('le back-office React crée et publie un document lisible sans JavaScript',
 
   const title = identifier('Mentions fictives');
   const version = '1.' + Date.now();
-  const documentEditor = page.locator('form').filter({
-    has: page.getByLabel('Numéro de version', { exact: true }),
-  });
+  const documentEditor = page.getByRole('form', { name: 'Éditeur de document', exact: true });
+  const language = documentEditor.getByRole('combobox', { name: 'Langue du texte', exact: true });
+  const defaultLanguage = await language.inputValue();
   await documentEditor.getByLabel('Numéro de version', { exact: true }).fill(version);
   const titles = documentEditor.getByLabel('Titre', { exact: true });
   await titles.first().fill(title);
   for (const sectionTitle of (await titles.all()).slice(1)) await sectionTitle.fill('Site fictif');
-  await documentEditor.getByLabel('Introduction', { exact: true }).fill('Informations de démonstration.');
+  await documentEditor.getByLabel('Introduction', { exact: true }).fill('Informations de {{legalName}}.');
   await documentEditor.getByLabel('Texte (Markdown)', { exact: true }).first().fill([
     'Contenu fictif publié via le back-office.',
     '',
     '| Service | Tarif |',
     '| --- | --- |',
     '| Livraison | **Gratuite** |',
+    '',
+    '<mark>Balise d’exemple</mark>',
   ].join('\n'));
+
+  const firstSection = documentEditor.getByRole('group', { name: 'Section 1', exact: true });
+  await firstSection.getByRole('button', { name: 'Ajouter un bloc', exact: true }).click();
+  await firstSection.getByRole('combobox', { name: 'Type de bloc', exact: true }).last().selectOption('draft');
+  await firstSection.getByLabel('Texte (Markdown)', { exact: true }).last().fill('Note interne réservée à l’éditeur.');
+
+  const translation = 'Unpublished translation';
+  const otherLanguage = defaultLanguage === 'en' ? 'fr' : 'en';
+  await documentEditor.getByLabel('Nouvelle langue', { exact: true }).fill(otherLanguage);
+  await documentEditor.getByRole('button', { name: 'Ajouter la langue', exact: true }).click();
+  await titles.first().fill(translation);
+  await documentEditor.getByRole('button', { name: 'Aperçu', exact: true }).click();
+  const preview = documentEditor.getByRole('region', { name: 'Aperçu public', exact: true });
+  await expect(preview.getByRole('heading', { name: translation, exact: true })).toBeVisible();
+  await expect(preview.locator('article.legal-document')).toHaveAttribute('lang', otherLanguage);
+
+  await language.selectOption(defaultLanguage);
+  await expect(preview.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  const state = await httpStatus(await page.request.get('/v1/admin/state'), 200);
+  const { config, documents } = await state.json();
+  expect(documents.find(document => document.key === 'notice').versions.some(entry => entry.version === version)).toBe(false);
+  const legalName = config.settings.publisher.legal_name;
+  await expect(preview.getByText('Informations de ' + legalName + '.', { exact: true })).toBeVisible();
+  await expect(preview.getByRole('table').getByRole('cell')).toHaveText(['Livraison', 'Gratuite']);
+  await expect(preview.getByText('Note interne réservée à l’éditeur.', { exact: true })).toHaveCount(0);
+  await expect(preview.getByText('<mark>Balise d’exemple</mark>', { exact: true })).toBeVisible();
+  const previewContent = await preview.locator('.legal-prose').evaluateAll(blocks => blocks.map(block => block.innerHTML));
+
+  await documentEditor.getByRole('button', { name: 'Source', exact: true }).click();
+  await expect(titles.first()).toHaveValue(title);
   await documentEditor.getByRole('button', { name: 'Enregistrer le brouillon', exact: true }).click();
 
   await expect.poll(async () => {
@@ -63,6 +95,9 @@ test('le back-office React crée et publie un document lisible sans JavaScript',
     const table = rendered.locator('article.legal-document').getByRole('table');
     await expect(table.getByRole('columnheader')).toHaveText(['Service', 'Tarif']);
     await expect(table.getByRole('cell')).toHaveText(['Livraison', 'Gratuite']);
+    const publicContent = await rendered.locator('article.legal-document .legal-prose')
+      .evaluateAll(blocks => blocks.map(block => block.innerHTML));
+    expect(publicContent).toEqual(previewContent);
   } finally {
     await visitor.close();
   }

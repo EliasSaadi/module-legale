@@ -10,8 +10,8 @@ use App\Domain\Input;
 use App\Domain\Problem;
 use App\Domain\Requests;
 use App\Domain\Store;
+use App\Http\DocumentView;
 use App\Http\JsonInput;
-use App\Http\Markdown;
 use App\Http\Origins;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,26 +27,12 @@ final class PublicController extends AbstractController
         'en' => 'I hereby withdraw from the contract identified by the reference shown.',
     ];
 
-    private const IDENTITY = [
-        'legal_name' => ['Nom ou raison sociale', 'Legal name'],
-        'legal_form' => ['Forme juridique', 'Legal form'],
-        'capital' => ['Capital social', 'Share capital'],
-        'address' => ['Adresse', 'Address'],
-        'rcs' => ['Immatriculation', 'Registration'],
-        'siret' => ['SIRET', 'SIRET'],
-        'vat' => ['TVA', 'VAT'],
-        'phone' => ['Téléphone', 'Phone'],
-        'email' => ['E-mail', 'Email'],
-        'publication_director' => ['Direction de la publication', 'Publication director'],
-        'name' => ['Nom', 'Name'],
-    ];
-
     public function __construct(
         private readonly Store $store,
         private readonly Documents $documents,
         private readonly Requests $requests,
         private readonly Consents $consents,
-        private readonly Markdown $markdown,
+        private readonly DocumentView $documentView,
         private readonly Origins $origins,
         private readonly RateLimiterFactory $consentLimiter,
         private readonly RateLimiterFactory $requestLimiter,
@@ -83,28 +69,7 @@ final class PublicController extends AbstractController
                 }
             }
         }
-        $sections = [];
-        foreach ($document['sections'] as $section) {
-            $sections[] = [
-                'id' => $section['id'], 'title' => $section['title'][$lang],
-                'blocks' => array_map(fn (array $block): string => $this->markdown->render($block['text'][$lang]), $section['blocks']),
-            ];
-        }
-        $english = explode('-', $lang)[0] === 'en';
-        $facts = [];
-        foreach ($document['facts'] ?? [] as $group => $entries) {
-            foreach ($entries as $key => $value) {
-                if ($value !== '' && isset(self::IDENTITY[$key])) {
-                    $facts[$group][self::IDENTITY[$key][$english ? 1 : 0]] = $value;
-                }
-            }
-        }
-
-        return $this->render('public/document.html.twig', [
-            'lang' => $lang, 'english' => $english, 'document' => $document,
-            'intro' => $this->markdown->render($document['intro'][$lang]),
-            'sections' => $sections, 'facts' => $facts,
-        ]);
+        return $this->render('public/document.html.twig', $this->documentView->context($document, $lang));
     }
 
     #[Route('/rights', name: 'legal_rights', methods: ['GET', 'POST'])]

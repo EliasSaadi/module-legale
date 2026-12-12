@@ -14,6 +14,7 @@ use App\Domain\Requests;
 use App\Domain\Sellers;
 use App\Domain\Store;
 use App\Domain\Time;
+use App\Http\DocumentView;
 use App\Http\JsonInput;
 use App\Http\Origins;
 use App\Security\Connector;
@@ -138,6 +139,16 @@ final class AdminController extends AbstractController
         });
 
         return $this->ok();
+    }
+
+    #[Route('/v1/admin/documents/{key}/preview', methods: ['POST'])]
+    public function documentPreview(Request $request, string $key, DocumentView $view): JsonResponse
+    {
+        $this->protect($request);
+        $lang = Input::match($request->query->getString('lang'), Input::LOCALE_PATTERN, 'Langue');
+        $document = $this->documents->preview($key, JsonInput::read($request), $lang);
+
+        return $this->json(['html' => $this->renderView('public/_document.html.twig', $view->context($document, $lang))]);
     }
 
     #[Route('/v1/admin/documents/{key}/versions', methods: ['POST'])]

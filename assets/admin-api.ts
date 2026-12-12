@@ -5,13 +5,13 @@ export async function beginSession(): Promise<void> {
   token = session.csrf;
 }
 
-export async function api<T = unknown>(path: string, method = 'GET', body?: unknown): Promise<T> {
+export async function api<T = unknown>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
   const headers = new Headers({ Accept: 'application/json' });
   if (method !== 'GET' && token) headers.set('X-Legal-CSRF', token);
   if (body !== undefined) headers.set('Content-Type', 'application/json');
 
   const response = await fetch('/v1/admin/' + path, {
-    method, headers, credentials: 'same-origin',
+    method, headers, credentials: 'same-origin', signal,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const result = await response.json().catch(() => null);

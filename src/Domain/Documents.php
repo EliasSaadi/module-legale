@@ -79,6 +79,13 @@ final class Documents
         return $version;
     }
 
+    public function preview(string $key, array $data, string $locale): array
+    {
+        $this->validateKey($key);
+
+        return $this->content->preview($key, $this->content->normalize($data), $this->store->config(), $this->origins->site(), $locale);
+    }
+
     public function saveDraft(string $key, array $data, ?string $id = null): array
     {
         $this->validateKey($key);

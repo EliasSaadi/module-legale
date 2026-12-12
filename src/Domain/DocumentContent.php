@@ -69,6 +69,18 @@ final class DocumentContent
 
     public function publishable(string $key, array $version, array $config, string $origin, string $date): array
     {
+        $document = $this->project($key, $version, $config, $origin, $date);
+
+        return [...$document, 'digest' => Input::digest($document)];
+    }
+
+    public function preview(string $key, array $version, array $config, string $origin, string $locale): array
+    {
+        return $this->project($key, $version, $config, $origin, null, $locale);
+    }
+
+    private function project(string $key, array $version, array $config, string $origin, ?string $date, ?string $previewLocale = null): array
+    {
         $settings = $config['settings'];
         $conditions = [
             'commerce' => $settings['commerce']['enabled'],
@@ -89,15 +101,17 @@ final class DocumentContent
                 array_push($texts, ...array_column($blocks, 'text'));
             }
         }
-        $locales = array_filter(array_keys($version['title']), static function (string $locale) use ($texts): bool {
-            foreach ($texts as $text) {
-                if ('' === trim($text[$locale] ?? '')) {
-                    return false;
+        $locales = $previewLocale !== null
+            ? [$previewLocale]
+            : array_filter(array_keys($version['title']), static function (string $locale) use ($texts): bool {
+                foreach ($texts as $text) {
+                    if ('' === trim($text[$locale] ?? '')) {
+                        return false;
+                    }
                 }
-            }
 
-            return true;
-        });
+                return true;
+            });
         sort($locales, SORT_STRING);
         $default = $config['defaultLocale'];
         if (in_array($default, $locales, true)) {
@@ -108,12 +122,12 @@ final class DocumentContent
         $translate = static function (array $text) use ($locales, $variables): array {
             $result = [];
             foreach ($locales as $locale) {
-                $result[$locale] = preg_replace_callback('/\{\{(\w+)\}\}/', static fn (array $match): string => $variables[$match[1]] ?? '', $text[$locale]);
+                $result[$locale] = preg_replace_callback('/\{\{(\w+)\}\}/', static fn (array $match): string => $variables[$match[1]] ?? '', $text[$locale] ?? '');
             }
 
             return $result;
         };
-        $document = [
+        return [
             'key' => $key,
             'version' => $version['version'],
             'updated_at' => $date,
@@ -131,8 +145,6 @@ final class DocumentContent
             'facts' => $key === 'notice' ? ['publisher' => $settings['publisher'], 'host' => $settings['host']] : null,
             'site_origin' => $origin,
         ];
-
-        return [...$document, 'digest' => Input::digest($document)];
     }
 
     private function localized(mixed $value, string $label): array
